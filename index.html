@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soinnuntunnistin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: yksi pystysarake — iso sointu ylhäällä, oktaavikoskettimisto ja ehdokkaat alla */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --fg: #1d1f24; --muted: #6b6f78;
+  --line: #dcd8cf; --accent: #9c5a1c; --ok: #2f7a4f;
+  --key-white: #fbfaf7; --key-black: #24262b; --hit: #c47a2c;
+  --display: "DM Serif Display", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15161a; --surface: #1e2026; --fg: #eceae4; --muted: #9a9ea8;
+    --line: #2e3139; --accent: #e0a15e; --ok: #6cc28f;
+    --key-white: #d9d6cf; --key-black: #0b0c0e; --hit: #e0a15e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15161a; --surface: #1e2026; --fg: #eceae4; --muted: #9a9ea8;
+  --line: #2e3139; --accent: #e0a15e; --ok: #6cc28f;
+  --key-white: #d9d6cf; --key-black: #0b0c0e; --hit: #e0a15e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+}
+main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+h1 { font: 600 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; margin: 0; color: var(--muted); }
+.status { font: 12px var(--mono); color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dot.on { background: var(--ok); }
+
+.stage {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 24px 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.chord {
+  font: 96px/1 var(--display); letter-spacing: -.01em; min-height: 96px;
+  transition: opacity .15s; text-align: center; overflow-wrap: anywhere;
+}
+.chord.stale { opacity: .35; }
+.chordname { color: var(--muted); font-size: 14px; min-height: 21px; }
+.notes { font: 13px var(--mono); color: var(--muted); min-height: 20px; text-align: center; }
+
+.level { width: 100%; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.level i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s linear; }
+
+/* Yhden oktaavin koskettimisto: sävelluokkien voimakkuus */
+.kbd { position: relative; height: 120px; width: 100%; }
+.kbd .w, .kbd .b { position: absolute; top: 0; border-radius: 0 0 6px 6px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font: 11px var(--mono); }
+.kbd .w { height: 100%; width: calc(100% / 7 - 3px); background: var(--key-white); border: 1px solid var(--line); color: #555; }
+.kbd .b { height: 62%; width: calc(100% / 7 * .6); background: var(--key-black); color: #aaa; z-index: 2; }
+.kbd .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--hit); opacity: 0; border-radius: 0 0 5px 5px; transition: opacity .1s; }
+.kbd .tone { outline: 2px solid var(--accent); outline-offset: -2px; }
+.kbd span { position: relative; z-index: 1; }
+
+.alts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 30px; }
+.alt { font: 13px var(--mono); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+
+.controls { display: flex; flex-direction: column; gap: 12px; }
+button.primary {
+  font: 600 16px var(--body); padding: 14px; border-radius: 12px; border: 0;
+  background: var(--fg); color: var(--bg); cursor: pointer;
+}
+button.primary:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+label.row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; color: var(--muted); }
+label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+
+.history { font: 14px var(--mono); color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; min-height: 22px; }
+.history b { color: var(--fg); font-weight: 500; }
+.err { color: #c0392b; font-size: 14px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+@media (max-width: 380px) { .chord { font-size: 76px; min-height: 76px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Soinnuntunnistin</h1>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">pois päältä</span></div>
+  </header>
+
+  <section class="stage" aria-live="polite">
+    <div class="chord stale" id="chord">C</div>
+    <div class="chordname" id="chordName">Paina Kuuntele ja soita sointu pianolla</div>
+    <div class="notes" id="notes">&nbsp;</div>
+    <div class="level" aria-hidden="true"><i id="level"></i></div>
+  </section>
+
+  <div class="kbd" id="kbd" aria-hidden="true"></div>
+  <div class="alts" id="alts"></div>
+
+  <div class="controls">
+    <button class="primary" id="toggle" type="button">Kuuntele</button>
+    <label class="row" for="sens">Herkkyys <span id="sensVal">6</span>
+      <input id="sens" type="range" min="1" max="10" value="6">
+    </label>
+    <p class="err" id="err" hidden></p>
+    <p class="hint">Pidä puhelin noin metrin päässä pianosta. Hiljaisessa huoneessa toimii parhaiten. Yksittäisten nuottien sijaan soita koko sointu kerralla ja anna sen soida.</p>
+  </div>
+
+  <div>
+    <h1 style="margin-bottom:8px">Viimeisimmät</h1>
+    <div class="history" id="history"></div>
+  </div>
+</main>
+
+<script src="chord.js"></script>
+<script>
+(() => {
+  const CD = window.ChordDetect;
+  const $ = (id) => document.getElementById(id);
+  const FFT = 16384;
+
+  // Koskettimisto
+  const kbd = $('kbd');
+  const whites = [0, 2, 4, 5, 7, 9, 11], blacks = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 };
+  const keyEls = [];
+  whites.forEach((pc, i) => {
+    const el = document.createElement('div');
+    el.className = 'w'; el.style.left = `calc(${i} * 100% / 7)`;
+    el.innerHTML = `<div class="fill"></div><span>${CD.NOTE_NAMES[pc]}</span>`;
+    kbd.appendChild(el); keyEls[pc] = el;
+  });
+  for (const [pc, after] of Object.entries(blacks)) {
+    const el = document.createElement('div');
+    el.className = 'b'; el.style.left = `calc(${after + 1} * 100% / 7 - 100% / 7 * .3 - 1.5px)`;
+    el.innerHTML = `<div class="fill"></div><span></span>`;
+    kbd.appendChild(el); keyEls[pc] = el;
+  }
+
+  let ctx, analyser, stream, timer, wakeLock;
+  let smooth = new Array(12).fill(0);
+  let lastRms = 0, candidate = null, candCount = 0, shown = null;
+  const history = [];
+  const freq = new Float32Array(FFT / 2), mags = new Float32Array(FFT / 2), time = new Float32Array(2048);
+
+  const sens = $('sens');
+  sens.oninput = () => ($('sensVal').textContent = sens.value);
+
+  async function start() {
+    $('err').hidden = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    } catch (e) {
+      $('err').textContent = location.protocol !== 'https:' && location.hostname !== 'localhost'
+        ? 'Mikrofoni vaatii HTTPS-yhteyden. Avaa sivu https-osoitteesta.'
+        : 'Mikrofonin käyttö estettiin. Salli mikrofoni selaimen asetuksista ja yritä uudelleen.';
+      $('err').hidden = false;
+      return;
+    }
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = FFT;
+    analyser.smoothingTimeConstant = 0;
+    src.connect(analyser);
+    timer = setInterval(tick, 90);
+    try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+    $('toggle').textContent = 'Lopeta';
+    $('dot').classList.add('on');
+    $('statusText').textContent = `kuuntelee · ${Math.round(ctx.sampleRate / 1000)} kHz`;
+    $('chordName').textContent = 'Soita sointu…';
+  }
+
+  function stop() {
+    clearInterval(timer);
+    stream?.getTracks().forEach((t) => t.stop());
+    ctx?.close();
+    wakeLock?.release?.().catch(() => {});
+    ctx = analyser = stream = null;
+    $('toggle').textContent = 'Kuuntele';
+    $('dot').classList.remove('on');
+    $('statusText').textContent = 'pois päältä';
+    $('level').style.width = '0';
+  }
+
+  $('toggle').onclick = () => (ctx ? stop() : start());
+
+  function tick() {
+    analyser.getFloatTimeDomainData(time);
+    let s = 0;
+    for (let i = 0; i < time.length; i++) s += time[i] * time[i];
+    const rms = Math.sqrt(s / time.length);
+    const db = 20 * Math.log10(rms + 1e-9);
+    $('level').style.width = Math.max(0, Math.min(100, (db + 70) * 1.6)) + '%';
+
+    // Herkkyys 1..10 -> kynnys -40 .. -67 dBFS
+    const gate = -37 - sens.value * 3;
+    if (db < gate) {
+      smooth = smooth.map((x) => x * 0.8);
+      $('chord').classList.add('stale');
+      lastRms = rms;
+      render(null);
+      return;
+    }
+    // Uusi isku: nollataan liukuva keskiarvo, jotta edellinen sointu ei sekoitu
+    const onset = rms > lastRms * 1.8 && rms > 0.005;
+    lastRms = rms;
+
+    analyser.getFloatFrequencyData(freq);
+    for (let i = 0; i < freq.length; i++) mags[i] = Math.pow(10, freq[i] / 20);
+    const r = CD.extractNotes(mags, ctx.sampleRate, FFT);
+    const a = onset ? 1 : 0.45;
+    smooth = smooth.map((x, i) => x * (1 - a) + r.chroma[i] * a);
+    const res = CD.matchChord(smooth, r.bass === null ? null : r.bass % 12);
+    render(r, res);
+  }
+
+  function render(r, res) {
+    const mx = Math.max(...smooth) || 1;
+    for (let pc = 0; pc < 12; pc++) keyEls[pc].firstChild.style.opacity = (smooth[pc] / mx) * 0.85;
+    if (!r || !res) return;
+
+    const top = res[0];
+    $('notes').textContent = r.notes.filter((n) => n.energy > 0.05).map((n) => CD.midiName(n.midi)).join(' · ') || ' ';
+    if (top.score < 0.72) return;
+
+    if (candidate === top.name) candCount++; else { candidate = top.name; candCount = 1; }
+    if (candCount >= 2 && shown !== top.name) {
+      shown = top.name;
+      $('chord').textContent = top.name;
+      $('chordName').textContent = CD.NOTE_NAMES[top.root] + ' ' + top.type.name;
+      if (history[0] !== top.name) {
+        history.unshift(top.name); history.length = Math.min(history.length, 12);
+        $('history').replaceChildren(...history.map((h, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = h; return e; }));
+      }
+    }
+    if (shown === top.name) $('chord').classList.remove('stale');
+
+    for (let pc = 0; pc < 12; pc++) keyEls[pc].classList.toggle('tone', shown === top.name && top.tones.includes(pc));
+    $('alts').replaceChildren(...res.slice(1, 4).map((c) => { const e = document.createElement('span'); e.className = 'alt'; e.textContent = c.name; return e; }));
+  }
+})();
+</script>
+</body>
+</html>
