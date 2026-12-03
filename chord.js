@@ -89,7 +89,7 @@
    * mags: Float32Array lineaarisia magnitudeja (FFT-binit 0..fftSize/2)
    * Palauttaa { notes: [{midi, energy}], chroma: [12], bass: midi|null, peak }
    */
-  function extractNotes(mags, sampleRate, fftSize) {
+  function extractNotes(mags, sampleRate, fftSize, opts = {}) {
     const binHz = sampleRate / fftSize;
     const ratio = Math.pow(2, CENTS_WIN / 1200);
     const energy = new Float64Array(MIDI_HI + 1);
@@ -159,8 +159,12 @@
     const notes = [];
     const chroma = new Array(12).fill(0);
     const thr = rmax * 0.01; // -20 dB
+    // Nuotti, joka osuu selvästi vahvemman alemman nuotin yläsävelen kohdalle, vaatii korkeamman kynnyksen.
+    const HARM_THR = opts.harmThr ?? 4;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
-      if (resid[m] > thr) {
+      let suspect = false;
+      for (const { st } of HARMONICS) if (m - st >= MIDI_LO && energy[m - st] > energy[m] * 2) suspect = true;
+      if (resid[m] > thr * (suspect ? HARM_THR : 1)) {
         notes.push({ midi: m, energy: resid[m] / rmax });
         chroma[m % 12] = Math.max(chroma[m % 12], Math.pow(resid[m] / rmax, 0.3));
       }
