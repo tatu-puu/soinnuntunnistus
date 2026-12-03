@@ -72,6 +72,8 @@
   const MIDI_LO = 36;  // C2
   const MIDI_HI = 96;  // C7
   const CENTS_WIN = 35;
+  // Yläsävelpaikat, joilla heikko nuotti vaatii korkeamman kynnyksen (myös 7. yläsävel = pieni septimi +34).
+  const SUSPECT_ST = [12, 19, 24, 28, 31];
 
   const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const midiName = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
@@ -161,9 +163,13 @@
     const thr = rmax * 0.01; // -20 dB
     // Nuotti, joka osuu selvästi vahvemman alemman nuotin yläsävelen kohdalle, vaatii korkeamman kynnyksen.
     const HARM_THR = opts.harmThr ?? 4;
+    const H7_REL = opts.h7Rel ?? 0.15;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       let suspect = false;
-      for (const { st } of HARMONICS) if (m - st >= MIDI_LO && energy[m - st] > energy[m] * 2) suspect = true;
+      for (const st of SUSPECT_ST) if (m - st >= MIDI_LO && energy[m - st] > energy[m] * 2) suspect = true;
+      // 7. yläsävel (+34, pieni septimi): pitää olla selvästi voimakkaampi kuin pelkkä yläsävel olisi.
+      const p7 = m - 34 >= MIDI_LO ? Math.max(energy[m - 34], resid[m - 34]) : 0;
+      if (p7 > 0 && resid[m] < p7 * H7_REL) continue;
       if (resid[m] > thr * (suspect ? HARM_THR : 1)) {
         notes.push({ midi: m, energy: resid[m] / rmax });
         chroma[m % 12] = Math.max(chroma[m % 12], Math.pow(resid[m] / rmax, 0.3));
@@ -278,7 +284,8 @@
     const minScore = opts.minScore ?? 0.72;
     const stableFrames = opts.stableFrames ?? 3;
     let smooth = new Array(12).fill(0);
-    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0;
+    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0;
+    const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
     const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
     let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99;
     // Hiipuva sointu: korkeat jännitesävelet vaimenevat ensin. Ilman uutta iskua sointua ei vaihdeta sen osajoukkoon.
@@ -337,7 +344,15 @@
           : matchChord(smooth, r.bass === null ? null : r.bass % 12);
         const top = res[0];
         let changed = false;
-        const decaying = shown && sinceOnset > 3 && isSubset(top, shown);
+        let decaying = shown && sinceOnset > 3 && isSubset(top, shown);
+        // Pito vapautuu, jos näytetyn soinnun ylimääräiset sävelet ovat kadonneet kokonaan (esim. edellisen soinnun
+        // soimisesta syntynyt yhdistelmäsointu), eivät vain hiipuneet.
+        if (decaying) {
+          const cmax = Math.max(...r.chroma) || 1;
+          const extraGone = shown.tones.filter((p) => !top.tones.includes(p)).every((p) => r.chroma[p] / cmax < RELEASE_LVL);
+          goneCount = extraGone ? goneCount + 1 : 0;
+          if (goneCount >= RELEASE_FRAMES) decaying = false;
+        } else goneCount = 0;
         if (decaying) {
           candidate = null; candCount = 0;
           return { silent: false, db, onset, r, res, top, shown, changed, current: true };
