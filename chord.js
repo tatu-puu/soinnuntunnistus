@@ -278,6 +278,8 @@
     const minScore = opts.minScore ?? 0.72;
     const stableFrames = opts.stableFrames ?? 3;
     let smooth = new Array(12).fill(0);
+    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0;
+    const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
     let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99;
     // Hiipuva sointu: korkeat jännitesävelet vaimenevat ensin. Ilman uutta iskua sointua ei vaihdeta sen osajoukkoon.
     // Pohjasävelestä riippumatta: esim. Bb6 (Bb D F G) on hiipuvan Gm7:n (G Bb D F) osajoukko.
@@ -306,7 +308,33 @@
         }
         const a = onset ? 1 : 0.45;
         smooth = smooth.map((x, i) => x * (1 - a) + r.chroma[i] * a);
-        const res = matchChord(smooth, r.bass === null ? null : r.bass % 12);
+
+        // Murtosointu (arpeggio): kun kerralla soi alle 3 säveltä, sävelet kerätään hiipuvaan muistiin.
+        const strongNotes = r.notes.filter((n) => n.energy > ARP_NOTE);
+        // Arpeggiomuistiin ei oteta säveltä, joka on samassa kehyksessä soivan matalamman nuotin yläsävel (3., 5., 6.).
+        const allMidis = new Set(r.notes.map((n) => n.midi));
+        const arpNotes = strongNotes.filter((n) => ![19, 28, 31].some((st) => allMidis.has(n.midi - st)));
+        const strongPcs = new Set(strongNotes.map((n) => n.midi % 12));
+        let arp = false;
+        if (strongPcs.size >= 3) {
+          mem = r.chroma.slice(); memBass = r.bass; arpEntries = 0;
+        } else {
+          mem = mem.map((x) => x * ARP_DECAY);
+          for (const n of arpNotes) {
+            const pc = n.midi % 12;
+            // Uusi sävel puolisävelen päässä muistissa olevasta (E -> Eb): edellinen sointu on vaihtunut.
+            if (mem[pc] < ARP_ON) { mem[(pc + 1) % 12] = 0; mem[(pc + 11) % 12] = 0; arpEntries++; }
+            mem[pc] = 1;
+          }
+          if (mem.filter((x) => x >= ARP_ON).length === strongPcs.size) { memBass = null; arpEntries = Math.min(arpEntries, strongPcs.size); }
+          for (const n of strongNotes) if (memBass === null || n.midi < memBass) memBass = n.midi;
+          // Vain aidosti peräkkäin soitetut sävelet: vähintään 2 uutta säveltä viimeisen kokosoinnun jälkeen.
+          arp = arpEntries >= 2 && mem.filter((x) => x >= ARP_ON).length >= 3;
+        }
+        const memChroma = mem.map((x) => (x >= ARP_ON ? x : 0));
+        const res = arp
+          ? matchChord(memChroma, memBass === null || mem[memBass % 12] < ARP_ON ? null : memBass % 12)
+          : matchChord(smooth, r.bass === null ? null : r.bass % 12);
         const top = res[0];
         let changed = false;
         const decaying = shown && sinceOnset > 3 && isSubset(top, shown);
@@ -315,7 +343,7 @@
           return { silent: false, db, onset, r, res, top, shown, changed, current: true };
         }
         // Soinnun vaihtoon tarvitaan nykyisessä kehyksessä riittävästi eri säveliä (hiipuva yksittäinen nuotti ei ole sointu).
-        const pcsNow = new Set(r.notes.filter((n) => n.energy > 0.02).map((n) => n.midi % 12)).size;
+        const pcsNow = arp ? 3 : new Set(r.notes.filter((n) => n.energy > 0.02).map((n) => n.midi % 12)).size;
         if (top.score >= minScore && pcsNow >= Math.min(3, top.type.iv.length)) {
           if (candidate === top.name) candCount++; else { candidate = top.name; candCount = 1; }
           if (candCount >= stableFrames && (!shown || shown.name !== top.name)) { shown = top; changed = true; }

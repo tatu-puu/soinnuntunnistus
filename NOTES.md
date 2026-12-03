@@ -15,14 +15,14 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock) | 55/67 |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 71/80, juuri 80/80 |
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin).
-- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 2/52 – murtosointuja ei vielä tueta.
+- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 11/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
 ## Kokeiltu, ei auttanut
 - 7./8. yläsävelen vaimennus (osuu oikeaan pieneen septimiin) → heikensi.
 - 3. yläsävelen vaimennus w=0.7 vs 0.5: ei eroa → 0.5.
 
 ## Auki / seuraavaksi
-- Murtosoinnut (arpeggio): kerää sävelet lyhyeltä ajalta isku kerrallaan.
+- Murtosoinnut: arpeggiomuisti tehty (createTracker), jatkokehitys: parempi testiaineisto (selkeä piano-arpeggio).
 - Spock-videon alkuosa (selitysosio 0–180 s) sotkee testiä; harkitse aikarajausta.
 - 9 vs 7, maj9 vs maj7 (hiljainen nooni); juureton voicing (Gm9 ↔ Bbmaj7).
 - Lisää pianoja: rnGNkw5vRJ8 (ei tekstityksiä), mRK0UJC2iUw (Schüler, ladattu, ei vielä testattu).
