@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soinnuntunnistin</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -77,6 +78,11 @@ button.primary {
   background: var(--fg); color: var(--bg); cursor: pointer;
 }
 button.primary:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { font: 500 13px var(--body); padding: 9px 4px; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 label.row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; color: var(--muted); }
 label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 
@@ -96,7 +102,7 @@ label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent);
   </header>
 
   <section class="stage" aria-live="polite">
-    <div class="chord stale" id="chord">C</div>
+    <div class="chord stale" id="chord">–</div>
     <div class="chordname" id="chordName">Paina Kuuntele ja soita sointu pianolla</div>
     <div class="notes" id="notes">&nbsp;</div>
     <div class="level" aria-hidden="true"><i id="level"></i></div>
@@ -107,6 +113,7 @@ label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent);
 
   <div class="controls">
     <button class="primary" id="toggle" type="button">Kuuntele</button>
+    <div class="seg" id="notation" role="radiogroup" aria-label="Merkintätapa"></div>
     <label class="row" for="sens">Herkkyys <span id="sensVal">6</span>
       <input id="sens" type="range" min="1" max="10" value="6">
     </label>
@@ -134,7 +141,7 @@ label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent);
   whites.forEach((pc, i) => {
     const el = document.createElement('div');
     el.className = 'w'; el.style.left = `calc(${i} * 100% / 7)`;
-    el.innerHTML = `<div class="fill"></div><span>${CD.NOTE_NAMES[pc]}</span>`;
+    el.innerHTML = `<div class="fill"></div><span></span>`;
     kbd.appendChild(el); keyEls[pc] = el;
   });
   for (const [pc, after] of Object.entries(blacks)) {
@@ -144,9 +151,21 @@ label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent);
     kbd.appendChild(el); keyEls[pc] = el;
   }
 
+  // Merkintätapa (muistetaan selaimessa)
+  let notation = 'pop';
+  try { notation = localStorage.getItem('notation') || 'pop'; } catch {}
+  if (!CD.NOTATIONS[notation]) notation = 'pop';
+  const seg = $('notation');
+  for (const [key, label] of Object.entries(CD.NOTATIONS)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.key = key; b.textContent = label;
+    b.onclick = () => { notation = key; try { localStorage.setItem('notation', key); } catch {} redraw(); };
+    seg.appendChild(b);
+  }
+
   let ctx, analyser, stream, timer, wakeLock;
-  let smooth = new Array(12).fill(0);
-  let lastRms = 0, candidate = null, candCount = 0, shown = null;
+  let tracker = CD.createTracker();
+  let lastOut = null, lastChange = 0;
   const history = [];
   const freq = new Float32Array(FFT / 2), mags = new Float32Array(FFT / 2), time = new Float32Array(2048);
 
@@ -173,6 +192,7 @@ label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent);
     analyser.fftSize = FFT;
     analyser.smoothingTimeConstant = 0;
     src.connect(analyser);
+    tracker = CD.createTracker();
     timer = setInterval(tick, 90);
     try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
     $('toggle').textContent = 'Lopeta';
@@ -203,52 +223,47 @@ label.row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent);
     const db = 20 * Math.log10(rms + 1e-9);
     $('level').style.width = Math.max(0, Math.min(100, (db + 70) * 1.6)) + '%';
 
-    // Herkkyys 1..10 -> kynnys -40 .. -67 dBFS
-    const gate = -37 - sens.value * 3;
-    if (db < gate) {
-      smooth = smooth.map((x) => x * 0.8);
-      $('chord').classList.add('stale');
-      lastRms = rms;
-      render(null);
-      return;
-    }
-    // Uusi isku: nollataan liukuva keskiarvo, jotta edellinen sointu ei sekoitu
-    const onset = rms > lastRms * 1.8 && rms > 0.005;
-    lastRms = rms;
-
     analyser.getFloatFrequencyData(freq);
     for (let i = 0; i < freq.length; i++) mags[i] = Math.pow(10, freq[i] / 20);
-    const r = CD.extractNotes(mags, ctx.sampleRate, FFT);
-    const a = onset ? 1 : 0.45;
-    smooth = smooth.map((x, i) => x * (1 - a) + r.chroma[i] * a);
-    const res = CD.matchChord(smooth, r.bass === null ? null : r.bass % 12);
-    render(r, res);
-  }
-
-  function render(r, res) {
-    const mx = Math.max(...smooth) || 1;
-    for (let pc = 0; pc < 12; pc++) keyEls[pc].firstChild.style.opacity = (smooth[pc] / mx) * 0.85;
-    if (!r || !res) return;
-
-    const top = res[0];
-    $('notes').textContent = r.notes.filter((n) => n.energy > 0.05).map((n) => CD.midiName(n.midi)).join(' · ') || ' ';
-    if (top.score < 0.72) return;
-
-    if (candidate === top.name) candCount++; else { candidate = top.name; candCount = 1; }
-    if (candCount >= 2 && shown !== top.name) {
-      shown = top.name;
-      $('chord').textContent = top.name;
-      $('chordName').textContent = CD.NOTE_NAMES[top.root] + ' ' + top.type.name;
-      if (history[0] !== top.name) {
-        history.unshift(top.name); history.length = Math.min(history.length, 12);
-        $('history').replaceChildren(...history.map((h, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = h; return e; }));
-      }
+    // Herkkyys 1..10 -> kynnys -40 .. -67 dBFS
+    const out = tracker.process(mags, rms, ctx.sampleRate, FFT, -37 - sens.value * 3);
+    // Historiaan vain soinnut, jotka pysyivät näkyvissä yli sekunnin: lyhyt välähdys korvataan seuraavalla.
+    if (out.changed) {
+      const now = performance.now();
+      if (history.length && now - lastChange < 1000) history.shift();
+      if (!history.length || history[0].name !== out.shown.name) history.unshift(out.shown);
+      history.length = Math.min(history.length, 12);
+      lastChange = now;
     }
-    if (shown === top.name) $('chord').classList.remove('stale');
-
-    for (let pc = 0; pc < 12; pc++) keyEls[pc].classList.toggle('tone', shown === top.name && top.tones.includes(pc));
-    $('alts').replaceChildren(...res.slice(1, 4).map((c) => { const e = document.createElement('span'); e.className = 'alt'; e.textContent = c.name; return e; }));
+    if (!out.silent) lastOut = out;
+    render(out);
   }
+
+  function render(out) {
+    const sm = tracker.smooth, mx = Math.max(...sm) || 1;
+    for (let pc = 0; pc < 12; pc++) keyEls[pc].firstChild.style.opacity = (sm[pc] / mx) * 0.85;
+    const shown = tracker.shown;
+    const live = out && !out.silent && out.current;
+    $('chord').classList.toggle('stale', !live);
+    if (out && !out.silent) {
+      $('notes').textContent = out.r.notes.filter((n) => n.energy > 0.03).map((n) => CD.noteName(n.midi, notation)).join(' · ') || ' ';
+    }
+    if (shown) {
+      $('chord').textContent = CD.formatChord(shown, notation);
+      $('chordName').textContent = CD.describeChord(shown, notation);
+    }
+    for (let pc = 0; pc < 12; pc++) keyEls[pc].classList.toggle('tone', !!live && shown.tones.includes(pc));
+    const alts = live ? out.res.filter((c) => c.name !== shown.name).slice(0, 3) : [];
+    $('alts').replaceChildren(...alts.map((c) => { const e = document.createElement('span'); e.className = 'alt'; e.textContent = CD.formatChord(c, notation); return e; }));
+    $('history').replaceChildren(...history.map((h, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = CD.formatChord(h, notation); return e; }));
+  }
+
+  function redraw() {
+    for (const b of seg.children) b.setAttribute('aria-checked', String(b.dataset.key === notation));
+    whites.forEach((pc) => (keyEls[pc].lastChild.textContent = CD.ROOTS[notation][pc].replace(/[♯♭#b]$/, '')));
+    render(lastOut);
+  }
+  redraw();
 })();
 </script>
 </body>

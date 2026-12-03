@@ -5,25 +5,69 @@
 
   const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 
-  // Sointutyypit: intervallit pohjasävelestä + pieni prioripaino (yleiset soinnut voittavat tasatilanteet).
+  // Sointutyypit. iv = pakolliset intervallit, opt = valinnaiset (esim. kvintti jätetään usein pois),
+  // prior = yleisyyspaino. Symbolit merkintätavoittain: pop, jazz (Real Book), fi (suomalainen); solfège käyttää pop-symboleja.
+  // Suomalaisessa merkinnässä muunnetut sävelet +/-: b9 -> -9, #11 -> +11.
+  const T = (id, iv, opt, prior, pop, jazz, fi, name) => ({ id, iv, opt, prior, sym: { pop, jazz, fi, sol: pop }, name });
   const CHORD_TYPES = [
-    { sym: '',     name: 'duuri',          iv: [0, 4, 7],      prior: 1.00 },
-    { sym: 'm',    name: 'molli',          iv: [0, 3, 7],      prior: 1.00 },
-    { sym: '7',    name: 'dominanttiseptimi', iv: [0, 4, 7, 10], prior: 0.97 },
-    { sym: 'maj7', name: 'suuri septimi',  iv: [0, 4, 7, 11],  prior: 0.96 },
-    { sym: 'm7',   name: 'mollin septimi', iv: [0, 3, 7, 10],  prior: 0.97 },
-    { sym: 'dim',  name: 'vähennetty',     iv: [0, 3, 6],      prior: 0.92 },
-    { sym: 'aug',  name: 'ylinousseva',    iv: [0, 4, 8],      prior: 0.88 },
-    { sym: 'sus2', name: 'sus2',           iv: [0, 2, 7],      prior: 0.90 },
-    { sym: 'sus4', name: 'sus4',           iv: [0, 5, 7],      prior: 0.92 },
-    { sym: 'm7b5', name: 'puolivähennetty', iv: [0, 3, 6, 10], prior: 0.93 },
-    { sym: 'dim7', name: 'vähennetty septimi', iv: [0, 3, 6, 9], prior: 0.90 },
-    { sym: '6',    name: 'seksti',         iv: [0, 4, 7, 9],   prior: 0.90 },
-    { sym: 'm6',   name: 'mollin seksti',  iv: [0, 3, 7, 9],   prior: 0.90 },
-    { sym: 'add9', name: 'add9',           iv: [0, 2, 4, 7],   prior: 0.88 },
-    { sym: 'mmaj7', name: 'molli suuri septimi', iv: [0, 3, 7, 11], prior: 0.85 },
-    { sym: '5',    name: 'kvintti (power)', iv: [0, 7],        prior: 0.80 },
+    // kolmisoinnut
+    T('maj',   [0, 4, 7], [], 1.000, '', '', '', 'duuri'),
+    T('min',   [0, 3, 7], [], 1.000, 'm', '-', 'm', 'molli'),
+    T('dim',   [0, 3, 6], [], 0.965, 'dim', '°', 'dim', 'vähennetty'),
+    T('aug',   [0, 4, 8], [], 0.950, 'aug', '+', '+', 'ylinousseva'),
+    T('sus2',  [0, 2, 7], [], 0.950, 'sus2', 'sus2', 'sus2', 'sus2'),
+    T('sus4',  [0, 5, 7], [], 0.965, 'sus4', 'sus4', 'sus4', 'sus4'),
+    T('5',     [0, 7], [], 0.850, '5', '5', '5', 'kvintti (power chord)'),
+    // nelisoinnut
+    T('7',     [0, 4, 10], [7], 0.980, '7', '7', '7', 'dominanttiseptimi'),
+    T('maj7',  [0, 4, 11], [7], 0.980, 'maj7', 'Δ7', 'maj7', 'suuri septimi'),
+    T('m7',    [0, 3, 10], [7], 0.980, 'm7', '-7', 'm7', 'mollin septimi'),
+    T('m7b5',  [0, 3, 6, 10], [], 0.965, 'm7b5', 'ø7', 'm7-5', 'puolivähennetty'),
+    T('dim7',  [0, 3, 6, 9], [], 0.950, 'dim7', '°7', 'dim7', 'vähennetty septimi'),
+    T('mmaj7', [0, 3, 11], [7], 0.935, 'm(maj7)', '-Δ7', 'm(maj7)', 'molli, suuri septimi'),
+    T('6',     [0, 4, 7, 9], [], 0.950, '6', '6', '6', 'seksti'),
+    T('m6',    [0, 3, 7, 9], [], 0.950, 'm6', '-6', 'm6', 'mollin seksti'),
+    T('7sus4', [0, 5, 10], [7], 0.950, '7sus4', '7sus4', '7sus4', 'septimi, sus4'),
+    T('7b5',   [0, 4, 6, 10], [], 0.920, '7b5', '7♭5', '7-5', 'septimi, alennettu kvintti'),
+    T('7#5',   [0, 4, 8, 10], [], 0.935, '7#5', '+7', '7+5', 'septimi, ylinousseva kvintti'),
+    T('maj7#5', [0, 4, 8, 11], [], 0.935, 'maj7#5', 'Δ7♯5', 'maj7+5', 'suuri septimi, ylinousseva kvintti'),
+    // lisäsävelet
+    T('add9',  [0, 2, 4, 7], [], 0.950, 'add9', 'add9', 'add9', 'lisätty nooni'),
+    T('madd9', [0, 2, 3, 7], [], 0.935, 'm(add9)', '-(add9)', 'm(add9)', 'molli, lisätty nooni'),
+    T('69',    [0, 2, 4, 9], [7], 0.935, '6/9', '6/9', '6/9', 'seksti-nooni'),
+    T('m69',   [0, 2, 3, 9], [7], 0.935, 'm6/9', '-6/9', 'm6/9', 'mollin seksti-nooni'),
+    // laajennetut
+    T('9',     [0, 2, 4, 10], [7], 0.950, '9', '9', '9', 'nooni'),
+    T('maj9',  [0, 2, 4, 11], [7], 0.950, 'maj9', 'Δ9', 'maj9', 'suuri nooni'),
+    T('m9',    [0, 2, 3, 10], [7], 0.950, 'm9', '-9', 'm9', 'mollin nooni'),
+    T('9sus4', [0, 2, 5, 10], [7], 0.935, '9sus4', '9sus4', '9sus4', 'nooni, sus4'),
+    T('m11',   [0, 3, 5, 10], [2, 7], 0.935, 'm11', '-11', 'm11', 'mollin undesimi'),
+    T('maj7#11', [0, 4, 6, 11], [2, 7], 0.935, 'maj7#11', 'Δ7♯11', 'maj7+11', 'lyydinen (suuri septimi, ylinousseva undesimi)'),
+    T('13',    [0, 4, 9, 10], [2, 7], 0.935, '13', '13', '13', 'tredesimi'),
+    T('m13',   [0, 3, 9, 10], [2, 7], 0.935, 'm13', '-13', 'm13', 'mollin tredesimi'),
+    T('maj13', [0, 4, 9, 11], [2, 7], 0.850, 'maj13', 'Δ13', 'maj13', 'suuri tredesimi'),
+    // muunnellut dominantit
+    T('7b9',   [0, 1, 4, 10], [7], 0.935, '7b9', '7♭9', '7-9', 'septimi, alennettu nooni'),
+    T('7#9',   [0, 3, 4, 10], [7], 0.935, '7#9', '7♯9', '7+9', 'septimi, ylinousseva nooni (Hendrix)'),
+    T('7#11',  [0, 4, 6, 10], [2, 7], 0.935, '7#11', '7♯11', '7+11', 'lyydis-dominantti'),
+    T('7b13',  [0, 4, 8, 10], [2], 0.850, '7b13', '7♭13', '7-13', 'septimi, alennettu tredesimi'),
+    T('13b9',  [0, 1, 4, 9, 10], [], 0.935, '13b9', '13♭9', '13-9', 'tredesimi, alennettu nooni'),
+    T('7alt',  [0, 3, 4, 8, 10], [1], 0.935, '7alt', '7alt', '7alt', 'altered-dominantti (♯9 ♭13)'),
+    T('7b9b13', [0, 1, 4, 8, 10], [], 0.850, '7b9b13', '7♭9♭13', '7-9-13', 'septimi, ♭9 ♭13'),
+    T('dimmaj7', [0, 3, 6, 11], [], 0.850, 'dim(maj7)', '°Δ7', 'dim(maj7)', 'vähennetty, suuri septimi'),
   ];
+
+  // Sävelnimet merkintätavoittain
+  const ROOTS = {
+    pop:  ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
+    jazz: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'],
+    fi:   ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'B', 'H'],
+    sol:  ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'],
+  };
+  // Suomalaiset sävelnimet sanallista kuvausta varten (Fis-molli, Es-duuri)
+  const FI_WORDS = ['C', 'Cis', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'B', 'H'];
+  const FI_SHARP = ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'H'];
+  const NOTATIONS = { pop: 'Pop', jazz: 'Jazz', fi: 'Suomi', sol: 'Do-Re-Mi' };
 
   const MIDI_LO = 36;  // C2
   const MIDI_HI = 96;  // C7
@@ -35,7 +79,7 @@
   // Harmonisten osasävelten etäisyys puolisävelinä (pyöristettynä) ja oletettu suhteellinen voimakkuus.
   const HARMONICS = [
     { h: 2, st: 12, w: 0.55 },
-    { h: 3, st: 19, w: 0.40 },
+    { h: 3, st: 19, w: 0.20 },
     { h: 4, st: 24, w: 0.30 },
     { h: 5, st: 28, w: 0.25 },
     { h: 6, st: 31, w: 0.20 },
@@ -70,8 +114,10 @@
     if (peak === 0) return { notes: [], chroma: new Array(12).fill(0), bass: null, peak: 0, noise };
 
     // Puolisävelvuoto: jos naapurinuotti on paljon vahvempi, kyseessä on todennäköisesti sama huippu.
+    // Vain matalilla taajuuksilla, joilla puolisävelväli on ikkunafunktion pääkeilaa kapeampi.
     const raw = Float64Array.from(energy);
-    for (let m = MIDI_LO; m <= MIDI_HI; m++) {
+    const leakTop = Math.min(MIDI_HI, Math.round(69 + 12 * Math.log2((binHz * 55) / 440)));
+    for (let m = MIDI_LO; m <= leakTop; m++) {
       const nb = Math.max(raw[m - 1] || 0, raw[m + 1] || 0);
       if (raw[m] < nb * 0.25) energy[m] = 0;
     }
@@ -87,16 +133,36 @@
       }
     }
 
+    // Heikko perustaajuus (matalat pianonuotit): jos nuotilla on oma huippu, sen yläsävelet vahvistavat sitä.
+    const boosted = Float64Array.from(resid);
+    for (let m = MIDI_LO; m <= MIDI_HI; m++) {
+      if (energy[m] <= 0) continue;
+      let add = 0;
+      for (const { st, w } of HARMONICS) {
+        const t = m + st;
+        if (t > MIDI_HI) break;
+        add += Math.min(raw[t], energy[m] * 16) * w * 0.5;
+      }
+      boosted[m] += Math.min(add, raw[m + 12] || 0);
+    }
+    // Matalassa rekisterissä (alle E3) puolisävelen päässä olevista nuoteista pidetään vain vahvempi (oma energia).
+    for (let m = MIDI_LO; m < 52; m++) {
+      if (energy[m] > 0 && energy[m + 1] > 0) {
+        if (energy[m] < energy[m + 1]) boosted[m] = 0; else boosted[m + 1] = 0;
+      }
+    }
+    for (let m = MIDI_LO; m <= MIDI_HI; m++) resid[m] = boosted[m];
+
     let rmax = 0;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) if (resid[m] > rmax) rmax = resid[m];
 
     const notes = [];
     const chroma = new Array(12).fill(0);
-    const thr = rmax * 0.03; // -15 dB amplitudissa
+    const thr = rmax * 0.01; // -20 dB
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       if (resid[m] > thr) {
         notes.push({ midi: m, energy: resid[m] / rmax });
-        chroma[m % 12] += Math.sqrt(resid[m] / rmax);
+        chroma[m % 12] = Math.max(chroma[m % 12], Math.pow(resid[m] / rmax, 0.3));
       }
     }
     let bass = null;
@@ -111,7 +177,7 @@
 
   /**
    * chroma: 12-alkioinen vektori, bassPc: basson sävelluokka tai null.
-   * Palauttaa järjestetyn listan ehdokkaita.
+   * Palauttaa järjestetyn listan ehdokkaita { root, type, bass, tones, score, name }.
    */
   function matchChord(chroma, bassPc) {
     const c = normalize(chroma);
@@ -119,23 +185,52 @@
     const out = [];
     for (let r = 0; r < 12; r++) {
       for (const t of CHORD_TYPES) {
-        const tones = t.iv.map((i) => (r + i) % 12);
+        const req = t.iv.map((i) => (r + i) % 12);
+        // Valinnainen sävel lasketaan mukaan vain, jos se kuuluu
+        const opt = t.opt.map((i) => (r + i) % 12).filter((p) => c[p] >= 0.12);
+        const tones = req.concat(opt);
         let dot = 0;
         for (const p of tones) dot += c[p];
-        let cos = dot / (norm * Math.sqrt(tones.length));
-        // Puuttuva sointuääni rangaistaan erikseen (pohjasävel ja terssi tärkeimmät)
+        const cos = dot / (norm * Math.sqrt(tones.length));
+        // Puuttuva pakollinen sointuääni rangaistaan erikseen
         let missing = 0;
-        for (const p of tones) if (c[p] < 0.12) missing++;
+        for (const p of req) if (c[p] < 0.12) missing++;
         let score = cos * t.prior - missing * 0.08;
         if (bassPc !== null && bassPc === r) score += 0.06;
-        const name = NOTE_NAMES[r] + t.sym;
-        const slash = bassPc !== null && bassPc !== r && tones.includes(bassPc) ? '/' + NOTE_NAMES[bassPc] : '';
-        out.push({ name: name + slash, root: r, type: t, score, tones });
+        const bass = bassPc !== null && bassPc !== r && tones.includes(bassPc) ? bassPc : null;
+        const cand = { root: r, type: t, bass, tones, score };
+        cand.name = formatChord(cand, 'pop');
+        out.push(cand);
       }
     }
     out.sort((a, b) => b.score - a.score);
     return out;
   }
+
+  const rootName = (pc, notation) => (ROOTS[notation] || ROOTS.pop)[pc];
+  // Ylennetyllä pohjasävelellä (F#, C#) myös basso kirjoitetaan ylennettynä: F#maj7/A# eikä F#maj7/Bb.
+  const SHARPS = { pop: ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], jazz: ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],
+    fi: ['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'], sol: ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'] };
+  const bassName = (bass, root, notation) => (/[#♯]/.test(rootName(root, notation)) ? (SHARPS[notation] || SHARPS.pop)[bass] : rootName(bass, notation));
+
+  function formatChord(cand, notation = 'pop') {
+    const sym = cand.type.sym[notation] ?? cand.type.sym.pop;
+    const sep = notation === 'sol' && sym ? ' ' : '';
+    return rootName(cand.root, notation) + sep + sym + (cand.bass !== null ? '/' + bassName(cand.bass, cand.root, notation) : '');
+  }
+
+  // Sanallinen kuvaus, esim. "Fis-molli" tai "G septimi, alennettu nooni"
+  function describeChord(cand, notation = 'pop') {
+    const nm = (pc) => (notation === 'fi' ? FI_WORDS[pc] : rootName(pc, notation));
+    const t = cand.type;
+    const base = t.id === 'maj' || t.id === 'min' ? nm(cand.root) + '-' + t.name : nm(cand.root) + ' ' + t.name;
+    if (cand.bass === null) return base;
+    const sharp = /[#♯]/.test(rootName(cand.root, notation));
+    const b = notation === 'fi' ? (sharp ? FI_SHARP : FI_WORDS)[cand.bass] : bassName(cand.bass, cand.root, notation);
+    return base + ', bassossa ' + b;
+  }
+
+  const noteName = (midi, notation = 'pop') => rootName(((midi % 12) + 12) % 12, notation) + (Math.floor(midi / 12) - 1);
 
   // Apuri testejä varten: suora DFT/FFT + Blackman-ikkuna (sama kuin AnalyserNoden ikkuna)
   function magnitudeSpectrum(samples) {
@@ -171,7 +266,55 @@
     return mags;
   }
 
-  const api = { NOTE_NAMES, CHORD_TYPES, midiName, midiToFreq, extractNotes, matchChord, magnitudeSpectrum };
+  /**
+   * Reaaliaikainen seuranta: liukuva kromakeskiarvo, iskun tunnistus ja vakausehto.
+   * Sama logiikka selaimessa ja offline-testeissä.
+   */
+  function createTracker(opts = {}) {
+    const minScore = opts.minScore ?? 0.72;
+    const stableFrames = opts.stableFrames ?? 3;
+    let smooth = new Array(12).fill(0);
+    let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99;
+    // Hiipuva sointu: korkeat jännitesävelet vaimenevat ensin. Ilman uutta iskua sointua ei vaihdeta sen osajoukkoon.
+    // Pohjasävelestä riippumatta: esim. Bb6 (Bb D F G) on hiipuvan Gm7:n (G Bb D F) osajoukko.
+    const isSubset = (a, b) => a.tones.every((p) => b.tones.includes(p));
+    return {
+      get smooth() { return smooth; },
+      get shown() { return shown; },
+      /** rms: lineaarinen RMS, gateDb: hiljaisuuskynnys dBFS */
+      process(mags, rms, sampleRate, fftSize, gateDb) {
+        const db = 20 * Math.log10(rms + 1e-9);
+        if (db < gateDb) {
+          smooth = smooth.map((x) => x * 0.8);
+          lastRms = rms;
+          return { silent: true, db };
+        }
+        const onset = rms > lastRms * 1.8 && rms > 0.005;
+        lastRms = rms;
+        sinceOnset = onset ? 0 : sinceOnset + 1;
+        const r = extractNotes(mags, sampleRate, fftSize);
+        const a = onset ? 1 : 0.45;
+        smooth = smooth.map((x, i) => x * (1 - a) + r.chroma[i] * a);
+        const res = matchChord(smooth, r.bass === null ? null : r.bass % 12);
+        const top = res[0];
+        let changed = false;
+        const decaying = shown && sinceOnset > 3 && isSubset(top, shown);
+        if (decaying) {
+          candidate = null; candCount = 0;
+          return { silent: false, db, onset, r, res, top, shown, changed, current: true };
+        }
+        // Soinnun vaihtoon tarvitaan nykyisessä kehyksessä riittävästi eri säveliä (hiipuva yksittäinen nuotti ei ole sointu).
+        const pcsNow = new Set(r.notes.filter((n) => n.energy > 0.02).map((n) => n.midi % 12)).size;
+        if (top.score >= minScore && pcsNow >= Math.min(3, top.type.iv.length)) {
+          if (candidate === top.name) candCount++; else { candidate = top.name; candCount = 1; }
+          if (candCount >= stableFrames && (!shown || shown.name !== top.name)) { shown = top; changed = true; }
+        }
+        return { silent: false, db, onset, r, res, top, shown, changed, current: shown && shown.name === top.name };
+      },
+    };
+  }
+
+  const api = { createTracker, NOTE_NAMES, CHORD_TYPES, ROOTS, NOTATIONS, formatChord, describeChord, noteName, midiName, midiToFreq, extractNotes, matchChord, magnitudeSpectrum };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChordDetect = api;
 })(typeof window !== 'undefined' ? window : globalThis);

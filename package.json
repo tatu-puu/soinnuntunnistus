@@ -1,0 +1,11 @@
+{
+  "name": "soinnuntunnistus",
+  "private": true,
+  "scripts": {
+    "test": "node test/chord.test.js",
+    "e2e": "node test/e2e-browser.js . clip.wav 60"
+  },
+  "devDependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}
