@@ -79,7 +79,7 @@
   // Harmonisten osasävelten etäisyys puolisävelinä (pyöristettynä) ja oletettu suhteellinen voimakkuus.
   const HARMONICS = [
     { h: 2, st: 12, w: 0.55 },
-    { h: 3, st: 19, w: 0.20 },
+    { h: 3, st: 19, w: 0.5 },
     { h: 4, st: 24, w: 0.30 },
     { h: 5, st: 28, w: 0.25 },
     { h: 6, st: 31, w: 0.20 },
@@ -297,6 +297,13 @@
         lastRms = rms;
         sinceOnset = onset ? 0 : sinceOnset + 1;
         const r = extractNotes(mags, sampleRate, fftSize);
+        // Kohinakehys (puhe, kolahdus): monta vahvaa vierekkäistä puolisäveltä. Ei käytetä soinnun päättelyyn.
+        const strong = new Set(r.notes.filter((n) => n.energy > 0.1).map((n) => n.midi));
+        let adjacent = 0;
+        for (const m of strong) if (strong.has(m + 1)) adjacent++;
+        if (adjacent >= 4) {
+          return { silent: false, noisy: true, db, onset, r, res: matchChord(smooth, null), top: null, shown, changed: false, current: false };
+        }
         const a = onset ? 1 : 0.45;
         smooth = smooth.map((x, i) => x * (1 - a) + r.chroma[i] * a);
         const res = matchChord(smooth, r.bass === null ? null : r.bass % 12);

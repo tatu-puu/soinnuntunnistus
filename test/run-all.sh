@@ -1,0 +1,17 @@
+#!/bin/sh
+# Ajaa kaikki testit rinnakkain. DATA = hakemisto, jossa YouTube-äänet (48 kHz mono f32le) ja tekstitykset.
+# Lataus: yt-dlp -f bestaudio <id>; ffmpeg -i <tiedosto> -ac 1 -ar 48000 -f f32le <nimi>.f32
+DATA=${DATA:?aseta DATA}
+OUT=${OUT:-$DATA}
+cd "$(dirname "$0")/.."
+node test/chord.test.js > "$OUT/syn.txt" &
+node test/youtube-eval.js "$DATA/full__t0pRJdjCNw.f32" "$DATA/_t0pRJdjCNw.en.vtt" 1360 > "$OUT/mmfull.txt" &
+node test/youtube-eval.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" > "$OUT/sev.txt" &
+node test/youtube-eval.js "$DATA/spock.f32" "$DATA/opIhUc9Rxgw.en-orig.vtt" > "$OUT/spock.txt" &
+node test/youtube-named-eval.js "$DATA/tens.f32" "$DATA/jygdRYT4g_o.en.vtt" 35-400,412-855,873-1461 before > "$OUT/before.txt" &
+wait
+echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
+echo "kolmisoinnut:  $(grep 'sointulaatua' "$OUT/mmfull.txt")   (_t0pRJdjCNw)"
+echo "septimit:      $(grep 'sointulaatua' "$OUT/sev.txt")   (AsUY_uReHTs)"
+echo "spock:         $(grep 'sointulaatua' "$OUT/spock.txt")   (opIhUc9Rxgw)"
+echo "laajennetut:   $(grep 'Täsmälleen' "$OUT/before.txt")   (jygdRYT4g_o)"
