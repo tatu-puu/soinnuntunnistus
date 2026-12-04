@@ -13,8 +13,9 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | kolmisoinnut + käännökset | YouTube _t0pRJdjCNw (max 1360 s) | 58/58 |
 | septimit (laatu) | YouTube AsUY_uReHTs | 15/15 |
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock) | 57/67 |
-| 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 72/80, juuri 80/80 |
-- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 134/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 219/300. Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
+| 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 74/80, juuri 80/80 |
+- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 135/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 219/300. Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
+- Parametrihaku: `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin).
 - Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 11/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
@@ -28,6 +29,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - Yläsävelpaikalla oleva oikea nuotti (esim. G3 + D5) katosi vaimennuksessa → "heikko läsnäolo" (kroma 0.13, jos raakaenergia > 0.2·max). Arvo 0.2 heikensi laajennettuja (71→67).
 
 - Bassonuotin 3. yläsävel (= basson kvintti) vaimennetaan puolella painolla (BASS_H3=0.5): 0 heikensi septimejä/laajennettuja.
+
+- Parametrihaku (2026-12-04) ylisovitti: yhdistelmä nosti näytepankkia mutta septimit 15→10, siemen 2 219→205. Erikseen: stableFrames 2 → septimit −3; missThr 0.2 → kolmisoinnut −2; priorExp 0.5 → pankki −4. Vain bassBonus 0.06→0.045 oli puhdas parannus. Hakua pitää ajaa koko testisarjaa vastaan, ei pelkällä pankilla.
 
 ## Auki / seuraavaksi
 - Aito septimi täsmälleen +34 bassosta (C3 + Bb5) katoaa H7_REL-kynnyksen takia; emonuotin voimakkuus on vahvistettu arvo → vääristää suhdetta.

@@ -69,6 +69,9 @@
   const FI_SHARP = ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'H'];
   const NOTATIONS = { pop: 'Pop', jazz: 'Jazz', fi: 'Suomi', sol: 'Do-Re-Mi' };
 
+  // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
+  const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3 };
+
   const MIDI_LO = 36;  // C2
   const MIDI_HI = 96;  // C7
   const CENTS_WIN = 35;
@@ -211,16 +214,16 @@
       for (const t of CHORD_TYPES) {
         const req = t.iv.map((i) => (r + i) % 12);
         // Valinnainen sävel lasketaan mukaan vain, jos se kuuluu
-        const opt = t.opt.map((i) => (r + i) % 12).filter((p) => c[p] >= 0.12);
+        const opt = t.opt.map((i) => (r + i) % 12).filter((p) => c[p] >= P.missThr);
         const tones = req.concat(opt);
         let dot = 0;
         for (const p of tones) dot += c[p];
         const cos = dot / (norm * Math.sqrt(tones.length));
         // Puuttuva pakollinen sointuääni rangaistaan erikseen
         let missing = 0;
-        for (const p of req) if (c[p] < 0.12) missing++;
-        let score = cos * t.prior - missing * 0.08;
-        if (bassPc !== null && bassPc === r) score += 0.06;
+        for (const p of req) if (c[p] < P.missThr) missing++;
+        let score = cos * Math.pow(t.prior, P.priorExp) - missing * P.missPen;
+        if (bassPc !== null && bassPc === r) score += P.bassBonus;
         const bass = bassPc !== null && bassPc !== r && tones.includes(bassPc) ? bassPc : null;
         const cand = { root: r, type: t, bass, tones, score };
         cand.name = formatChord(cand, 'pop');
@@ -295,8 +298,8 @@
    * Sama logiikka selaimessa ja offline-testeissä.
    */
   function createTracker(opts = {}) {
-    const minScore = opts.minScore ?? 0.72;
-    const stableFrames = opts.stableFrames ?? 3;
+    const minScore = opts.minScore ?? P.minScore;
+    const stableFrames = opts.stableFrames ?? P.stableFrames;
     let smooth = new Array(12).fill(0);
     let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0;
     const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
@@ -309,7 +312,8 @@
       get smooth() { return smooth; },
       get shown() { return shown; },
       /** rms: lineaarinen RMS, gateDb: hiljaisuuskynnys dBFS */
-      process(mags, rms, sampleRate, fftSize, gateDb) {
+      /** pre: valmiiksi laskettu extractNotes-tulos (testien välimuisti), muuten lasketaan */
+      process(mags, rms, sampleRate, fftSize, gateDb, pre) {
         const db = 20 * Math.log10(rms + 1e-9);
         if (db < gateDb) {
           smooth = smooth.map((x) => x * 0.8);
@@ -319,7 +323,7 @@
         const onset = rms > lastRms * 1.8 && rms > 0.005;
         lastRms = rms;
         sinceOnset = onset ? 0 : sinceOnset + 1;
-        const r = extractNotes(mags, sampleRate, fftSize);
+        const r = pre || extractNotes(mags, sampleRate, fftSize);
         // Kohinakehys (puhe, kolahdus): monta vahvaa vierekkäistä puolisäveltä. Ei käytetä soinnun päättelyyn.
         const strong = new Set(r.notes.filter((n) => n.energy > 0.1).map((n) => n.midi));
         let adjacent = 0;
@@ -382,7 +386,7 @@
     };
   }
 
-  const api = { createTracker, NOTE_NAMES, CHORD_TYPES, ROOTS, NOTATIONS, formatChord, describeChord, noteName, midiName, midiToFreq, extractNotes, matchChord, magnitudeSpectrum };
+  const api = { P, createTracker, NOTE_NAMES, CHORD_TYPES, ROOTS, NOTATIONS, formatChord, describeChord, noteName, midiName, midiToFreq, extractNotes, matchChord, magnitudeSpectrum };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChordDetect = api;
 })(typeof window !== 'undefined' ? window : globalThis);
