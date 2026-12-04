@@ -52,6 +52,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 - 2026-12-04: NNLS-yhteissovitus yläsävelille (nnls 0.3/0.5/0.65) heikensi lähes kaikkia testejä. Koko sarjan haku (9 parametria × 2 arvoa): vain softVal 0.13→0.08 hyväksyttiin (+1 pankki); muut parametrit paikallisessa optimissa. bassBonus 0.03 antoi laajennetut 76 mutta sointukulut 23.
 
+- 2026-12-04: rekisteririippuva yläsävelvaimennus (harmSlope ±0.1/±0.2): jokainen heikensi laajennettuja 74→73 ja lisäksi septimejä tai pankkia.
+
 ## Auki / seuraavaksi
 
 - cN6U_BOdZcQ 135.6 s: dim -> Cm7b5. Eb4:n perustaajuus on heikompi kuin sen 3. yläsävel Bb5, jota vaimennus (vahvistamaton emo) ei poista. Epäilyraja vahvistetulla emolla (boostPar 0.5/1) ei auttanut. (474.1 s: video soittaa Ab4 D5 F#5, ei ylinousevaa -> ohitettu.)
