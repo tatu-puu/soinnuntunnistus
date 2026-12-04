@@ -14,7 +14,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | septimit (laatu) | YouTube AsUY_uReHTs | 15/15 |
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock) | 57/67 |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 71/80, juuri 79/80 |
-- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 132/200 (sama säveljoukko). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
+- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 134/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 217/300. Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin).
 - Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 11/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
@@ -24,6 +24,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 ## Kokeiltu (jatkoa)
 - 7. yläsävel (+34) epäilykynnykseen: näytepankki +, Spock − (perhosvaikutus pitosääntöön). Ratkaisu: suhteellinen h7-kynnys 0.15 + pidon vapautus, kun ylimääräiset sävelet katoavat kokonaan 6 kehykseksi.
+
+- Yläsävelpaikalla oleva oikea nuotti (esim. G3 + D5) katosi vaimennuksessa → "heikko läsnäolo" (kroma 0.13, jos raakaenergia > 0.2·max). Arvo 0.2 heikensi laajennettuja (71→67).
 
 ## Auki / seuraavaksi
 - Näytepankin heikoimmat: 6, 6/9, add9, 7b9b13, dim(maj7), m13, maj13 (ks. --verbose).

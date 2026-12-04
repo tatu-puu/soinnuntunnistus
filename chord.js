@@ -164,6 +164,7 @@
     // Nuotti, joka osuu selvästi vahvemman alemman nuotin yläsävelen kohdalle, vaatii korkeamman kynnyksen.
     const HARM_THR = opts.harmThr ?? 4;
     const H7_REL = opts.h7Rel ?? 0.15;
+    const SOFT_VAL = opts.softVal ?? 0.13, SOFT_RAW = opts.softRaw ?? 0.2;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       let suspect = false;
       for (const st of SUSPECT_ST) if (m - st >= MIDI_LO && energy[m - st] > energy[m] * 2) suspect = true;
@@ -173,6 +174,11 @@
       if (resid[m] > thr * (suspect ? HARM_THR : 1)) {
         notes.push({ midi: m, energy: resid[m] / rmax });
         chroma[m % 12] = Math.max(chroma[m % 12], Math.pow(resid[m] / rmax, 0.3));
+      } else if (SOFT_VAL > 0 && raw[m] > rmax * SOFT_RAW) {
+        // Yläsävelvaimennus poisti nuotin, mutta raakaenergiaa on selvästi: voi olla oikeasti soitettu
+        // (esim. kvintti oktaavin yläpuolella). Heikko läsnäolo.
+        notes.push({ midi: m, energy: 0.025, soft: true });
+        chroma[m % 12] = Math.max(chroma[m % 12], SOFT_VAL);
       }
     }
     let bass = null;
