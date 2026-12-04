@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -171,6 +171,9 @@
       }
     }
     for (let m = MIDI_LO; m <= MIDI_HI; m++) resid[m] = boosted[m];
+    // Yläsävelpäätelmien lähteet: matalassa rekisterissä puolisävelnaapuriaan heikompi nuotti on vuotoa, ei oma nuotti.
+    const src = Float64Array.from(energy);
+    if (P.lowLeakSrc) for (let m = MIDI_LO; m < 52; m++) if (energy[m] > 0 && (energy[m - 1] > energy[m] || energy[m + 1] > energy[m])) src[m] = 0;
 
     let rmax = 0;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) if (resid[m] > rmax) rmax = resid[m];
@@ -184,9 +187,9 @@
     const SOFT_VAL = opts.softVal ?? P.softVal, SOFT_RAW = opts.softRaw ?? P.softRaw;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       let suspect = false;
-      for (const st of SUSPECT_ST) if (m - st >= MIDI_LO && energy[m - st] > energy[m] * 2) suspect = true;
+      for (const st of SUSPECT_ST) if (m - st >= MIDI_LO && src[m - st] > energy[m] * 2) suspect = true;
       // 7. yläsävel (+34, pieni septimi): pitää olla selvästi voimakkaampi kuin pelkkä yläsävel olisi.
-      const p7 = m - 34 >= MIDI_LO ? Math.max(energy[m - 34], resid[m - 34]) : 0;
+      const p7 = m - 34 >= MIDI_LO ? Math.max(src[m - 34], resid[m - 34]) : 0;
       if (p7 > 0 && resid[m] < p7 * H7_REL) continue;
       if (resid[m] > thr * (suspect ? HARM_THR : 1)) {
         notes.push({ midi: m, energy: resid[m] / rmax });
