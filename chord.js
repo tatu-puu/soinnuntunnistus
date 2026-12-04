@@ -76,7 +76,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 8, h7stretch: 5, h7rel: 1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -208,6 +208,11 @@
         // Ennustettu 5. osasävel alemman nuotin mitatusta taajuudesta (puhdas terssi −13.7 c + venytys); huipun pitää osua siihen.
         const pred = centsOff(m - 28) - 13.69 + P.h5stretch, c = centsOff(m);
         if (pred < P.h5dev && Math.abs(c - pred) < P.h5tol) continue;
+      }
+      // 7. osasävel (luonnonseptimi −31 c): huippu, joka osuu alemman nuotin (−34) ennustettuun 7. osasäveleen, on yläsävel.
+      if (P.h7tol > 0 && m - 34 >= MIDI_LO && src[m - 34] > energy[m] * P.h7rel) {
+        const pred = centsOff(m - 34) - 31.17 + P.h7stretch, c = centsOff(m);
+        if (Math.abs(c - pred) < P.h7tol) continue;
       }
       // 7. yläsävel (+34, pieni septimi): pitää olla selvästi voimakkaampi kuin pelkkä yläsävel olisi.
       const p7 = m - 34 >= MIDI_LO ? Math.max(src[m - 34], resid[m - 34]) : 0;
