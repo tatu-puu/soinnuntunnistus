@@ -70,7 +70,10 @@
   const NOTATIONS = { pop: 'Pop', jazz: 'Jazz', fi: 'Suomi', sol: 'Do-Re-Mi' };
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
-  const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6 };
+  const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01 };
+  // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
+  if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
   const MIDI_LO = 36;  // C2
   const MIDI_HI = 96;  // C7
@@ -171,11 +174,11 @@
 
     const notes = [];
     const chroma = new Array(12).fill(0);
-    const thr = rmax * 0.01; // -20 dB
+    const thr = rmax * P.noteThr; // -20 dB
     // Nuotti, joka osuu selvästi vahvemman alemman nuotin yläsävelen kohdalle, vaatii korkeamman kynnyksen.
-    const HARM_THR = opts.harmThr ?? 4;
-    const H7_REL = opts.h7Rel ?? 0.15;
-    const SOFT_VAL = opts.softVal ?? 0.13, SOFT_RAW = opts.softRaw ?? 0.2;
+    const HARM_THR = opts.harmThr ?? P.harmThr;
+    const H7_REL = opts.h7Rel ?? P.h7Rel;
+    const SOFT_VAL = opts.softVal ?? P.softVal, SOFT_RAW = opts.softRaw ?? P.softRaw;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       let suspect = false;
       for (const st of SUSPECT_ST) if (m - st >= MIDI_LO && energy[m - st] > energy[m] * 2) suspect = true;

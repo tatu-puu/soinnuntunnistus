@@ -17,8 +17,9 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | septimit, eri soitin | YouTube _WqKHd0jxks (Joe Luegers) | 15/15 |
 | sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 24/26, osuvuus 83 % |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 74/80, juuri 80/80 |
-- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 136/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 227/300; siemen 3: 203/300. (2026-12-04 alkaen sama säveljoukko -vertailu huomioi valinnaisen kvintin: Ab6 = Fm7/Ab.) Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
-- Parametrihaku: `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
+- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 137/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 227/300; siemen 3: 204/300. (2026-12-04 alkaen sama säveljoukko -vertailu huomioi valinnaisen kvintin: Ab6 = Fm7/Ab.) Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
+- Koko testisarjan parametrihaku: `DATA=<yt-data> node test/tune-all.js <sf>` (~1 h; hyväksyy vain, jos mikään testi ei heikkene). Parametrit CD.P, ohitus ympäristömuuttujalla CHORD_P='{"softVal":0.08}'.
+- Parametrihaku (vain testipankki, ylisovittaa): `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin).
 - Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 12/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
@@ -48,6 +49,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: ikkunaäänestys (3/4 tai 3/5 kehystä, myös bassosta riippumatta) ei auttanut nopeissa kulkuissa (LCSP 705–760 s, kävelevä basso + puhe): testipankki −2…−3. maj7#5-mallit toimivat puhtaalla chromalla; virheet tulevat nuottierottelusta.
 - Testiksi kelpaamattomat: A77nl8P4KJ8 (ei tekstityksiä), mRK0UJC2iUw Schüler (luento, vastaukset eivät seuraa sointuja: 18/42 näennäisesti).
 - Selaintesti (scratchpad/e2e/run.js, puppeteer siellä) 2026-12-04: ei virheitä.
+
+- 2026-12-04: NNLS-yhteissovitus yläsävelille (nnls 0.3/0.5/0.65) heikensi lähes kaikkia testejä. Koko sarjan haku (9 parametria × 2 arvoa): vain softVal 0.13→0.08 hyväksyttiin (+1 pankki); muut parametrit paikallisessa optimissa. bassBonus 0.03 antoi laajennetut 76 mutta sointukulut 23.
 
 ## Auki / seuraavaksi
 
