@@ -4,7 +4,9 @@ const fs = require('fs'), path = require('path');
 const CD = require('../chord.js');
 const SR = 48000, FFT = 16384, HOP = Math.round(0.09 * SR), DUR = 2.2, GATE = -55;
 const COMMON = ['maj', 'min', '7', 'maj7', 'm7'];
-const TYPES = CD.CHORD_TYPES.filter((t) => t.id !== '5');
+// Kiinteä tyyppilista (2026-12-04 tilanne), jotta uudet tunnistintyypit eivät muuta testitapauksia.
+const BENCH_IDS = ['maj','min','dim','aug','sus2','sus4','7','maj7','m7','m7b5','dim7','mmaj7','6','m6','7sus4','7b5','7#5','maj7#5','add9','madd9','69','m69','9','maj9','m9','9sus4','m11','maj7#11','13','m13','maj13','7b9','7#9','7#11','7b13','13b9','7alt','7b9b13','dimmaj7'];
+const TYPES = BENCH_IDS.map((id) => CD.CHORD_TYPES.find((t) => t.id === id));
 
 function makeBench(dir, fonts, per, seedStart) {
   let seed = seedStart;
