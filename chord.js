@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -345,12 +345,14 @@
         // Puolisävelen päässä selvästi vahvemmasta nuotista oleva sävel on iskun vuotoa (F#3:n viereen F3), ei soitettu.
         const eOf = new Map(r.notes.map((n) => [n.midi, n.energy]));
         const strongNotes = r.notes.filter((n) => n.energy > ARP_NOTE && !(P.arpLeak > 0 && [n.midi - 1, n.midi + 1].some((m) => (eOf.get(m) || 0) > n.energy * P.arpLeak)));
-        // Arpeggiomuistiin ei oteta säveltä, joka on samassa kehyksessä soivan matalamman nuotin yläsävel (3., 5., 6.).
+        // Arpeggiomuistiin ei oteta säveltä, joka on samassa kehyksessä soivan matalamman nuotin yläsävel (3., 5., 6., 7.).
         const allMidis = new Set(r.notes.map((n) => n.midi));
-        const arpNotes = strongNotes.filter((n) => ![19, 28, 31].some((st) => allMidis.has(n.midi - st)));
+        const arpNotes = strongNotes.filter((n) => ![19, 28, 31].concat(P.arpH7 ? [34] : []).some((st) => allMidis.has(n.midi - st)));
         const strongPcs = new Set(strongNotes.map((n) => n.midi % 12));
+        // Kokosoinnuksi (muistin nollaus) ei lasketa yläsävelpaikoilla olevia säveliä (Ab3 + Eb4 + Ab3:n 5. yläsävel C6).
+        const fullPcs = P.arpFullHarm ? new Set(strongNotes.filter((n) => ![19, 28, 31].some((st) => (eOf.get(n.midi - st) || 0) > n.energy * P.arpFullHarm)).map((n) => n.midi % 12)) : strongPcs;
         let arp = false;
-        if (strongPcs.size >= 3) {
+        if (fullPcs.size >= 3) {
           mem = r.chroma.slice(); memBass = r.bass; arpEntries = 0;
         } else {
           mem = mem.map((x) => x * ARP_DECAY);
