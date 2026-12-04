@@ -72,6 +72,7 @@
   const MIDI_LO = 36;  // C2
   const MIDI_HI = 96;  // C7
   const CENTS_WIN = 35;
+  const BASS_MIN = 0.02, BASS_H3 = 0.5;
   // Yläsävelpaikat, joilla heikko nuotti vaatii korkeamman kynnyksen (myös 7. yläsävel = pieni septimi +34).
   const SUSPECT_ST = [12, 19, 24, 28, 31];
 
@@ -126,12 +127,19 @@
 
     // Harmonisten osasävelten vaimennus alhaalta ylös.
     const resid = Float64Array.from(energy);
+    // Bassonuotin 3. yläsävel = basson kvintti, joka kuuluu lähes aina sointuun: sitä ei vaimenneta
+    // (avoin voicing G3 + D5 säilyy). Muiden nuottien 3. yläsävel vaimennetaan (C E G: E:n yläsävel B).
+    let emax = 0;
+    for (let m = MIDI_LO; m <= MIDI_HI; m++) if (energy[m] > emax) emax = energy[m];
+    let bassM = -1;
+    for (let m = MIDI_LO; m <= MIDI_HI; m++) if (energy[m] > emax * BASS_MIN) { bassM = m; break; }
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       if (resid[m] <= 0) continue;
       for (const { st, w } of HARMONICS) {
         const t = m + st;
         if (t > MIDI_HI) break;
-        resid[t] = Math.max(0, resid[t] - energy[m] * w * w * 4);
+        const ww = m === bassM && st === 19 ? w * BASS_H3 : w;
+        resid[t] = Math.max(0, resid[t] - energy[m] * ww * ww * 4);
       }
     }
 
