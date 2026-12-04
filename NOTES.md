@@ -32,7 +32,12 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 - Parametrihaku (2026-12-04) ylisovitti: yhdistelmä nosti näytepankkia mutta septimit 15→10, siemen 2 219→205. Erikseen: stableFrames 2 → septimit −3; missThr 0.2 → kolmisoinnut −2; priorExp 0.5 → pankki −4. Vain bassBonus 0.06→0.045 oli puhdas parannus. Hakua pitää ajaa koko testisarjaa vastaan, ei pelkällä pankilla.
 
+- 2026-12-04: hiljaisuus vapauttaa pidon (silenceRelease 2/4/8): septimit 15→14, ei hyötyä. w3-vaimennus 0.35/0.4/0.45: ei parannusta. Kontaminoituneiden iskukehysten esto: ei vaikutusta.
+- Perustavanlaatuinen rajoite: sävel tasan duodesimin (+19) päässä toisesta sointusävelestä (esim. F3 A3 E5) on erottamaton A3:n 3. yläsävelestä.
+
 ## Auki / seuraavaksi
+
+- **Odottaa päätöstä: haara `odottaa/matala-ikkuna`** – matalien nuottien (alle A#2) taajuusikkuna pyöristyi naapurisävelen huippuun (Eb2 näkyi D2:na). Korjaus: testipankki +1/+5/+4 (siemenet 1/2/3), mutta laajennetut 74→73 (yksi äänestys 10 vs 9 kääntyi Bmaj9→Bmaj7). Ei yhdistetty sääntöjen takia.
 - Aito septimi täsmälleen +34 bassosta (C3 + Bb5) katoaa H7_REL-kynnyksen takia; emonuotin voimakkuus on vahvistettu arvo → vääristää suhdetta.
 - Näytepankin heikoimmat: 6, 6/9, add9, 7b9b13, dim(maj7), m13, maj13 (ks. --verbose).
 - Murtosoinnut: arpeggiomuisti tehty (createTracker), jatkokehitys: parempi testiaineisto (selkeä piano-arpeggio).
