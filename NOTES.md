@@ -67,6 +67,10 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 ## Auki / seuraavaksi
 
+- LCSP 705–760 s (osuvuus ~70 %): lyhyet sointuiskut kävelevän basson päällä; Em7:n D5 heikko (0.24) → Em; F7 välähtää mutta basson ohikulkusävel (E2) katkaisee vakauden (Fmaj7/E). Vaatisi basson ohikulkusävelten tunnistuksen.
+- Idea: yläsävelen ja soitetun sävelen erottaminen ajan yli (yläsävelen suhde emoon pysyy vakiona, oikean sävelen suhde muuttuu eri vaimenemisnopeuden vuoksi) → maj7/m7 septimi 12:n päässä terssistä (testipankin "7 → kolmisointu" -virheet).
+- Uudet korvaharjoitusvideot odottavat tekstityksiä (YouTube 429): rnGNkw5vRJ8 (septimisoinnut, sama kanava kuin DTi7BrdHLl0), YA-TXGYxOSw.
+
 - DTi7BrdHLl0 630.1 s: Gm/Bb (Bb4 D5 G5), G5 katoaa iskun jälkeen → kahden sävelen sääntö näyttää Bb. Kokeiltu: kahden sävelen sääntö estetty, jos soinnun ulkopuolinen sävel kuului äskettäin (isku / hiipuva muisti 0.85–0.97): ei riittänyt (Gm/Bb ei ehdi vakiintua), hylätty.
 
 - cN6U_BOdZcQ 135.6 s: dim -> Cm7b5. Eb4:n perustaajuus on heikompi kuin sen 3. yläsävel Bb5, jota vaimennus (vahvistamaton emo) ei poista. Epäilyraja vahvistetulla emolla (boostPar 0.5/1) ei auttanut. (474.1 s: video soittaa Ab4 D5 F#5, ei ylinousevaa -> ohitettu.)
