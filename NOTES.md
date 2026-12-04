@@ -72,6 +72,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04 HYLÄTTY: vakauslaskuri sävelsarjan mukaan (Gm11 ja Gm11/Bb samaa ehdokasta; laajennetut 713,8 s Gm11 näkyy vain 1 kehyksen, rullattu sointu ja nopeasti hiipuva A4 → Gm7): septimit 15→14, laajennetut 77→76, sointukulut 86→85 %.
 - 2026-12-04: murtosointumuistin puolisävelsääntö (uusi sävel puolisävelen päässä → vanha pois, E → Eb) poisti maj7-murtosoinnun pohjasävelen (Bb D A: A on Bb:n alapuolella). Poikkeus (arpMaj7): basson sävelluokka säilyy, kun uusi sävel on tasan suuren septimin päässä bassosta ylöspäin, muistissa ≥ 2 säveltä ja kaikki muistin sävelet ovat basson kolmisoinnun säveliä (0/3/4/7). Murtosoinnut 187→189, 183→192 (siemen 2 kuiva 87→96). Ilman kolmisointuehtoa sointukulut 86→85 % (F2 + muistiin jäänyt D + E5 → Dm(add9)/F) ja SHS 16→15. 
 - 2026-12-04: muistin basso nollattiin, kun muistin sävelluokkien MÄÄRÄ = kehyksen vahvojen määrä ({Bb,D} vs {D,A} → basso Bb2 → D3). Nyt verrataan joukkoja (arpBassSet). Murtosoinnut 189→193 (kuiva 101→105), siemen 2 192 (pedaali 96→95: musyng Fm7b5, B3 näytteessä 0.12 < ARP_NOTE eikä pääse muistiin kummallakaan; aiemmin basson vaihtelu jakoi äänet Fm7/Ab + Fm7 ja Fm7b5 voitti sattumalta; kuiva 96→97).
+- 2026-12-04 yleistyminen: murtosointupankki siemenillä, joita ei käytetty virityksessä: siemen 3 172→188/200, siemen 4 164→192/200 (aamun d9b8d22 → 5afd222).
+- 2026-12-04 HYLÄTTY: virtuaalinen perustaajuus (vfund): alle C3 olevan nuotin 5.+ yläsävelet vähennetään oktaavin (2. yläsävel) voimakkuudella, kun perustaajuus heikko (musyng Fm/C: C2 0.06, C3 1.0 → E4/Bb4 jäävät → C7). Pankki 137→136 (0.5) / 135 (1).
 
 ## Auki / seuraavaksi
 
