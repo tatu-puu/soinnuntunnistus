@@ -76,7 +76,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 8, h7stretch: 5, h7rel: 1, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 8, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -186,7 +186,17 @@
     // Matalassa rekisterissä (alle E3) puolisävelen päässä olevista nuoteista pidetään vain vahvempi (oma energia).
     for (let m = MIDI_LO; m < 52; m++) {
       if (energy[m] > 0 && energy[m + 1] > 0) {
-        if (energy[m] < energy[m + 1]) boosted[m] = 0; else boosted[m + 1] = 0;
+        // Ikkunat limittyvät binitasolla (sama maksimibini molemmille) → valinta interpoloidun huipun taajuudesta.
+        let pick = energy[m] < energy[m + 1] ? m + 1 : m;
+        if (P.semiFreq && m < P.semiFreqHi && peakBin[m] === peakBin[m + 1]) {
+          const k = peakBin[m];
+          if (k > 0 && mags[k] >= mags[k - 1] && mags[k] >= mags[k + 1]) {
+            const y0 = mags[k - 1], y1 = mags[k], y2 = mags[k + 1], den = y0 - 2 * y1 + y2, fp = (k + (den < 0 ? (0.5 * (y0 - y2)) / den : 0)) * binHz;
+            const c0 = Math.abs(1200 * Math.log2(fp / (midiToFreq(m) * tuneMul))), c1 = Math.abs(1200 * Math.log2(fp / (midiToFreq(m + 1) * tuneMul)));
+            if (Math.min(c0, c1) < P.semiFreqTol) pick = c0 <= c1 ? m : m + 1;
+          }
+        }
+        if (pick === m + 1) boosted[m] = 0; else boosted[m + 1] = 0;
       }
     }
     for (let m = MIDI_LO; m <= MIDI_HI; m++) resid[m] = boosted[m];
