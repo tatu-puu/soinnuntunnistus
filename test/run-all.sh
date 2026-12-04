@@ -2,6 +2,7 @@
 # Ajaa kaikki testit rinnakkain. DATA = hakemisto, jossa YouTube-äänet (48 kHz mono f32le) ja tekstitykset.
 # lcsp.f32 = 8HrVU7KND1Y (London Contemporary School of Piano), vastaukset test/data/lcsp-8HrVU7KND1Y.json
 # ear2.f32 = YA-TXGYxOSw (Joe Lueger, korvaharjoitus kaikille soinnuille), vastaukset test/data/ear2-YA-TXGYxOSw.json (luettu videokuvan koskettimistosta)
+# nc1..nc3.f32 = eeAHWO5A8pk, wmtnxQ7nAuo, w1I4RFPSflg ("Can You Name These Piano Chords", eri piano), vastaukset test/data/nc1..3.json (siniset koskettimet, test/tools/video-keys24.js)
 # best10.f32 = DREWHjk2JLo (Joe Lueger "The 10 Best Chords"), vastaukset test/data/best10-DREWHjk2JLo.json (videon koskettimiston korostukset)
 # Lataus: yt-dlp -f bestaudio <id>; ffmpeg -i <tiedosto> -ac 1 -ar 48000 -f f32le <nimi>.f32
 DATA=${DATA:?aseta DATA}
@@ -20,6 +21,7 @@ node test/progression-eval.js "$DATA/lcsp.f32" test/data/lcsp-8HrVU7KND1Y.json >
 (node test/detune.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" -45 "$OUT/det-45.f32" "$OUT/det-45.vtt" && node test/youtube-eval.js "$OUT/det-45.f32" "$OUT/det-45.vtt" > "$OUT/det-45.txt") &
 node test/youtube-keys-eval.js "$DATA/ear2.f32" test/data/ear2-YA-TXGYxOSw.json > "$OUT/ear2.txt" &
 node test/youtube-keys-eval.js "$DATA/best10.f32" test/data/best10-DREWHjk2JLo.json > "$OUT/best10.txt" &
+for i in 1 2 3; do node test/youtube-keys-eval.js "$DATA/nc$i.f32" test/data/nc$i.json > "$OUT/nc$i.txt" & done
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
 echo "kolmisoinnut:  $(grep 'sointulaatua' "$OUT/mmfull.txt")   (_t0pRJdjCNw)"
@@ -30,6 +32,7 @@ echo "ylin./vähenn.: $(grep 'sointulaatua' "$OUT/augdim.txt")   (cN6U_BOdZcQ)"
 echo "septimit 2:    $(grep 'sointulaatua' "$OUT/sev2.txt")   (_WqKHd0jxks)"
 echo "korvaharj.:    $(grep 'sointulaatua' "$OUT/ear.txt")   (DTi7BrdHLl0, kolmisoinnut kok./murr.)"
 echo "korvaharj. 2:  $(grep 'Täsmälleen' "$OUT/ear2.txt")   (YA-TXGYxOSw, C-pohjaiset soinnut kolmisoinnuista 13-sointuihin)"
+echo "nimeä soinnut: $(grep -h 'Täsmälleen' "$OUT"/nc[123].txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (eeAHWO5A8pk, wmtnxQ7nAuo, w1I4RFPSflg, toinen piano)"
 echo "10 parasta:    $(grep 'Täsmälleen' "$OUT/best10.txt")   (DREWHjk2JLo, kolmi- ja nelisoinnut, myös avoimet asettelut)"
 echo "sointukulut:   $(tail -1 "$OUT/lcsp.txt")   (8HrVU7KND1Y, akustinen piano)"
 echo "epävire ±45:  $(grep sointulaatua "$OUT/det+45.txt" | cut -d" " -f1) / $(grep sointulaatua "$OUT/det-45.txt" | cut -d" " -f1)   (septimit AsUY_uReHTs ±45 senttiä)"
