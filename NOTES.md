@@ -49,7 +49,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 - cN6U_BOdZcQ 135.6 s: dim -> Cm7b5. Eb4:n perustaajuus on heikompi kuin sen 3. yläsävel Bb5, jota vaimennus (vahvistamaton emo) ei poista. Epäilyraja vahvistetulla emolla (boostPar 0.5/1) ei auttanut. (474.1 s: video soittaa Ab4 D5 F#5, ei ylinousevaa -> ohitettu.)
 
-- **Odottaa päätöstä: haara `odottaa/matala-ikkuna`** – matalien nuottien (alle A#2) taajuusikkuna pyöristyi naapurisävelen huippuun (Eb2 näkyi D2:na). Korjaus: testipankki +1/+5/+4 (siemenet 1/2/3), mutta laajennetut 74→73 (yksi äänestys 10 vs 9 kääntyi Bmaj9→Bmaj7). Ei yhdistetty sääntöjen takia.
+- Haara `odottaa/matala-ikkuna` HYLÄTTY: testipankki parani (+1/+5/+4), mutta oikeat äänitteet heikkenivät (laajennetut 74→73, septimit 2 15→14, sointukulut 24→22/26). Testipankin näytteet eivät kuvaa matalaa rekisteriä oikeiden äänitteiden tavoin.
 - Aito septimi täsmälleen +34 bassosta (C3 + Bb5) katoaa H7_REL-kynnyksen takia; emonuotin voimakkuus on vahvistettu arvo → vääristää suhdetta.
 - Näytepankin heikoimmat: 6, 6/9, add9, 7b9b13, dim(maj7), m13, maj13 (ks. --verbose).
 - Murtosoinnut: arpeggiomuisti tehty (createTracker), jatkokehitys: parempi testiaineisto (selkeä piano-arpeggio).
