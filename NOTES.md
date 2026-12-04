@@ -16,7 +16,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | ylinousevat/vähennetyt + käännökset | YouTube cN6U_BOdZcQ (alk. 20 s; puhekohdat 356/523/714 ja virheellinen 474 ohitettu) | 28/29 |
 | septimit, eri soitin | YouTube _WqKHd0jxks (Joe Luegers) | 15/15 |
 | sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 24/26, osuvuus 83 % |
-| 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 74/80, juuri 80/80 |
+| 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 77/80, juuri 80/80 |
 - **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 137/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 227/300; siemen 3: 204/300. (2026-12-04 alkaen sama säveljoukko -vertailu huomioi valinnaisen kvintin: Ab6 = Fm7/Ab.) Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
 - Koko testisarjan parametrihaku: `DATA=<yt-data> node test/tune-all.js <sf>` (~1 h; hyväksyy vain, jos mikään testi ei heikkene). Parametrit CD.P, ohitus ympäristömuuttujalla CHORD_P='{"softVal":0.08}'.
 - Parametrihaku (vain testipankki, ylisovittaa): `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
@@ -53,6 +53,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: NNLS-yhteissovitus yläsävelille (nnls 0.3/0.5/0.65) heikensi lähes kaikkia testejä. Koko sarjan haku (9 parametria × 2 arvoa): vain softVal 0.13→0.08 hyväksyttiin (+1 pankki); muut parametrit paikallisessa optimissa. bassBonus 0.03 antoi laajennetut 76 mutta sointukulut 23.
 
 - 2026-12-04: rekisteririippuva yläsävelvaimennus (harmSlope ±0.1/±0.2): jokainen heikensi laajennettuja 74→73 ja lisäksi septimejä tai pankkia.
+
+- 2026-12-04: pidon nopea vapautus: jos näytetty sointu on peräisin edellisestä iskusta ja sen ylimääräinen sävel katoaa (<5 %) heti uuden iskun jälkeen, pito vapautuu 4 kehyksessä (muuten 6). Laajennetut 74→77 (Cmaj9→Cmaj7, C13→C9, C13→C7). Ilman "edellisestä iskusta" -ehtoa pankki −1 (m13:n 13. hiipui).
 
 ## Auki / seuraavaksi
 

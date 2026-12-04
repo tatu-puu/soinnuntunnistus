@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, relOnsetFrames: 4, relOnsetWin: 4 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -307,7 +307,7 @@
     let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0;
     const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
     const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
-    let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99;
+    let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99, onsets = 0, shownOnset = 0;
     // Hiipuva sointu: korkeat jännitesävelet vaimenevat ensin. Ilman uutta iskua sointua ei vaihdeta sen osajoukkoon.
     // Pohjasävelestä riippumatta: esim. Bb6 (Bb D F G) on hiipuvan Gm7:n (G Bb D F) osajoukko.
     const isSubset = (a, b) => a.tones.every((p) => b.tones.includes(p));
@@ -326,6 +326,7 @@
         const onset = rms > lastRms * 1.8 && rms > 0.005;
         lastRms = rms;
         sinceOnset = onset ? 0 : sinceOnset + 1;
+        if (onset) onsets++;
         const r = pre || extractNotes(mags, sampleRate, fftSize);
         // Kohinakehys (puhe, kolahdus): monta vahvaa vierekkäistä puolisäveltä. Ei käytetä soinnun päättelyyn.
         const strong = new Set(r.notes.filter((n) => n.energy > 0.1).map((n) => n.midi));
@@ -372,7 +373,10 @@
           const cmax = Math.max(...r.chroma) || 1;
           const extraGone = shown.tones.filter((p) => !top.tones.includes(p)).every((p) => r.chroma[p] / cmax < RELEASE_LVL);
           goneCount = extraGone ? goneCount + 1 : 0;
-          if (goneCount >= RELEASE_FRAMES) decaying = false;
+          // Heti uuden iskun jälkeen kokonaan kadonnut sävel vapauttaa pidon nopeammin (uusi sointu, ei hiipuminen).
+          // Vain edellisestä iskusta jäänyt sointu (ei saman iskun nopeasti hiipuvaa laajennusta, esim. m13 -> m9).
+          const fast = shownOnset < onsets && sinceOnset - goneCount < P.relOnsetWin;
+          if (goneCount >= (fast ? P.relOnsetFrames : P.releaseFrames)) decaying = false;
         } else goneCount = 0;
         if (decaying) {
           candidate = null; candCount = 0;
@@ -386,7 +390,7 @@
         const dyad = pcsNow < 3;
         if (top.score >= minScore && pcsNow >= (fifthHidden && !arp ? 2 : Math.min(3, top.type.iv.length))) {
           if (candidate === top.name) candCount++; else { candidate = top.name; candCount = 1; }
-          if (candCount >= (dyad ? P.dyadFrames : stableFrames) && (!shown || shown.name !== top.name)) { shown = top; changed = true; }
+          if (candCount >= (dyad ? P.dyadFrames : stableFrames) && (!shown || shown.name !== top.name)) { shown = top; changed = true; shownOnset = onsets; }
         }
         return { silent: false, db, onset, r, res, top, shown, changed, current: shown && shown.name === top.name };
       },
