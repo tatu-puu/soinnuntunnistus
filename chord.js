@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -407,7 +407,14 @@
           for (const n of arpNotes) {
             const pc = n.midi % 12;
             // Uusi sävel puolisävelen päässä muistissa olevasta (E -> Eb): edellinen sointu on vaihtunut.
-            if (mem[pc] < ARP_ON) { mem[(pc + 1) % 12] = 0; mem[(pc + 11) % 12] = 0; arpEntries++; }
+            // Poikkeus: murtosoinnun alimman sävelen (pohjasävel) alapuolella oleva puolisävel on suuri septimi (Bb D A), ei vaihtunut sointu.
+            if (mem[pc] < ARP_ON) {
+              const keepRoot = P.arpMaj7 && memBass !== null && n.midi > memBass && (n.midi - memBass) % 12 === 11 && mem.filter((x) => x >= ARP_ON).length >= P.arpMaj7
+                // Muistissa vain basson kolmisoinnun säveliä (vanhan soinnun jäänne ei kelpaa: F2 + muistin D + E5 ≠ Fmaj7).
+                && mem.every((x, p) => x < ARP_ON || [0, 3, 4, 7].includes((p - memBass % 12 + 12) % 12));
+              if (!keepRoot) mem[(pc + 1) % 12] = 0;
+              mem[(pc + 11) % 12] = 0; arpEntries++;
+            }
             mem[pc] = 1;
           }
           if (mem.filter((x) => x >= ARP_ON).length === strongPcs.size) { memBass = null; arpEntries = Math.min(arpEntries, strongPcs.size); }
