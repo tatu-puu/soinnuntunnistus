@@ -22,7 +22,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - Koko testisarjan parametrihaku: `DATA=<yt-data> node test/tune-all.js <sf>` (~1 h; hyväksyy vain, jos mikään testi ei heikkene). Parametrit CD.P, ohitus ympäristömuuttujalla CHORD_P='{"softVal":0.08}'.
 - Parametrihaku (vain testipankki, ylisovittaa): `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin). WAV-polun oltava absoluuttinen: suhteellisella polulla Edge syöttää hiljaisuutta (taso 0 %, ei virheilmoitusta). 2026-12-04: ok (Edge 158), soinnut näkyvät, ei selainvirheitä.
-- **Murtosointupankki**: `node test/arpeggio-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` (sävelet peräkkäin 0,3 s välein, pedaalilla tai kuivana) → 177/200 (pedaali 88/92, kuiva 89/108); siemen 2: 173/200. (Ennen murtosointukorjauksia 149 ja 155.)
+- **Murtosointupankki**: `node test/arpeggio-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` (sävelet peräkkäin 0,3 s välein, pedaalilla tai kuivana) → 183/200 (pedaali 88/92, kuiva 95/108); siemen 2: 178/200. (Ennen murtosointukorjauksia 149 ja 155.)
 - youtube-eval laskee äänet säveljoukoittain (Adim7 = Cdim7 = sama vastaus), 2026-12-04 alkaen.
 - Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 14/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
@@ -65,6 +65,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 - 2026-12-04: kehyksen oma sointu voittaa murtosointumuistin, jos kehyksessä soi ≥3 sävelluokkaa (yläsävelpaikat 19/28/31/34 pois), sointu on ≥3-säveninen, ylittää minScoren ja on sama kahdessa peräkkäisessä kehyksessä. Muistiin oli kertynyt puheen säveliä (Baug → C#9). Korvaharjoitus 28→29, sointukulut 84→85 %. Ilman tarkennuksia: sointukulut 88 % mutta murtosoinnut −2 ja SHS −2.
 - 2026-12-04: murtosointumuistin nollaus ("kokosointu" ≥3 vahvaa sävelluokkaa) ei laske säveltä, joka on yli 4× vahvemman alemman nuotin 3./5./6. yläsävelpaikalla (arpFullHarm 4; Ab3+Eb4+C6 nollasi kuivan Fm7:n muistin). Lisäksi 7. yläsävelpaikka (+34) ei pääse muistiin (arpH7; Eb3:n Db6 → Ebaug näkyi Eb7#5). Murtosoinnut 168→177 (kuiva 80→89), 167→173, SHS 12→14, sointukulut 85→86 %. Kerroin 1 (kaikki yläsävelpaikat pois): SHS 22, murtosoinnut 181 mutta korvaharj. −1, sointukulut 81 %, pankki −1. Kerroin 2: murtosoinnut 174, sointukulut 84 %.
+- 2026-12-04: kesken olevan murtosoinnun iskukehys ei nollaa muistia "kokosointuna", jos muistissa on 1–3 sävelluokkaa, kehyksessä on enintään yksi muistille uusi sävelluokka ja enintään yksi isketty (energia > 2× edellinen kehys) sävelluokka, ja isku on enintään 1 kehyksen takana (arpKeep/arpKeepMax/arpStruck/arpKeepWin). Esim. kuiva F-duuri: C4:n isku + sen vahva 3. yläsävel G5 + soiva A3 nollasi muistin. Murtosoinnut 177→183 (kuiva 89→95), 173→178, pankki siemen 2 227→228. Ilman rajauksia: murtosoinnut 190 mutta sointukulut 67 %, korvaharj. 27 (puheen roskamuisti → Ab13/F#; soiva Dmaj7 piti muistin auki → Dm(maj7)/F). arpKeepMax 4: sointukulut 85 %.
 
 ## Auki / seuraavaksi
 

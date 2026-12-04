@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -307,6 +307,7 @@
     let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0, silentRun = 0, lastNowTop = null;
     const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
     const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
+    let prevAbs = new Map();
     let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99, onsets = 0, shownOnset = 0;
     // Hiipuva sointu: korkeat jännitesävelet vaimenevat ensin. Ilman uutta iskua sointua ei vaihdeta sen osajoukkoon.
     // Pohjasävelestä riippumatta: esim. Bb6 (Bb D F G) on hiipuvan Gm7:n (G Bb D F) osajoukko.
@@ -352,7 +353,17 @@
         // Kokosoinnuksi (muistin nollaus) ei lasketa yläsävelpaikoilla olevia säveliä (Ab3 + Eb4 + Ab3:n 5. yläsävel C6).
         const fullPcs = P.arpFullHarm ? new Set(strongNotes.filter((n) => ![19, 28, 31].some((st) => (eOf.get(n.midi - st) || 0) > n.energy * P.arpFullHarm)).map((n) => n.midi % 12)) : strongPcs;
         let arp = false;
-        if (fullPcs.size >= 3) {
+        // Kesken olevan murtosoinnun kehys, jossa enintään yksi muistille uusi sävel (yläsävelpaikat pois): jatketaan keräämistä
+        // eikä nollata (iskun hetkellä C4 + sen vahva 3. yläsävel G5 + soiva A3 ei ole uusi kokosointu).
+        const memPcs = mem.filter((x) => x >= ARP_ON).length;
+        const newPcs = new Set(arpNotes.map((n) => n.midi % 12).filter((p) => mem[p] < ARP_ON)).size;
+        // Lisäksi kehyksessä saa olla isketty (energia kasvanut selvästi) enintään yksi sävelluokka: kokosointu iskee kaikki kerralla.
+        const nowAbs = new Map(r.notes.map((n) => [n.midi, n.energy * r.peak]));
+        const struckPcs = new Set(arpNotes.filter((n) => nowAbs.get(n.midi) > (prevAbs.get(n.midi) || 0) * P.arpStruck).map((n) => n.midi % 12)).size;
+        prevAbs = nowAbs;
+        // Muistissa enintään arpKeepMax sävelluokkaa (puheen roskaa kerännyt muisti nollataan normaalisti).
+        const keepArp = P.arpKeep && memPcs >= P.arpKeep && memPcs <= P.arpKeepMax && sinceOnset <= P.arpKeepWin && newPcs <= 1 && struckPcs <= 1;
+        if (fullPcs.size >= 3 && !keepArp) {
           mem = r.chroma.slice(); memBass = r.bass; arpEntries = 0;
         } else {
           mem = mem.map((x) => x * ARP_DECAY);
