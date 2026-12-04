@@ -57,8 +57,8 @@
     T('add4',  [0, 4, 5, 7], [], 0.900, 'add4', 'add4', 'add4', 'lisätty kvartti'),
     T('madd4', [0, 3, 5, 7], [], 0.900, 'm(add4)', '-(add4)', 'm(add4)', 'molli, lisätty kvartti'),
     T('mmaj9', [0, 2, 3, 11], [7], 0.900, 'm(maj9)', '-Δ9', 'm(maj9)', 'molli, suuri nooni'),
-    T('11',    [0, 4, 5, 10], [2, 7], 0.850, '11', '11', '11', 'undesimi'),
-    T('maj11', [0, 4, 5, 11], [2, 7], 0.850, 'maj11', 'Δ11', 'maj11', 'suuri undesimi'),
+    T('11',    [0, 4, 5, 10], [2, 7], 0.870, '11', '11', '11', 'undesimi'),
+    T('maj11', [0, 4, 5, 11], [2, 7], 0.870, 'maj11', 'Δ11', 'maj11', 'suuri undesimi'),
     T('dimmaj7', [0, 3, 6, 11], [], 0.850, 'dim(maj7)', '°Δ7', 'dim(maj7)', 'vähennetty, suuri septimi'),
   ];
 
