@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -304,7 +304,7 @@
     const minScore = opts.minScore ?? P.minScore;
     const stableFrames = opts.stableFrames ?? P.stableFrames;
     let smooth = new Array(12).fill(0);
-    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0, silentRun = 0;
+    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0, silentRun = 0, lastNowTop = null;
     const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
     const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
     let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99, onsets = 0, shownOnset = 0;
@@ -367,6 +367,17 @@
         }
         // Kaikki muistissa olevat sävelet on soitettu: hiipuminen ei saa pudottaa varhaista säveltä soinnusta (A C Eb F# -> Cdim).
         const memChroma = mem.map((x) => (x >= ARP_ON ? Math.max(x, P.arpFlat) : 0));
+        // Jos kehyksessä itsessään soi kelvollinen vähintään kolmen sävelen sointu, se voittaa muistin
+        // (muistiin on voinut kertyä puheen tai edellisen soinnun säveliä: Baug -> C#9).
+        if (arp && P.arpPreferNow) {
+          // Yläsävelpaikoilla (3., 5., 6., 7.) olevia säveliä ei lasketa: yksittäinen B3 + F#5 + A6 ei ole sointu.
+          const nowPcs = new Set(r.notes.filter((n) => n.energy > P.arpNowLvl && ![19, 28, 31, 34].some((st) => allMidis.has(n.midi - st))).map((n) => n.midi % 12)).size;
+          const nowTop = matchChord(smooth, r.bass === null ? null : r.bass % 12)[0];
+          // Sama sointu kahdessa peräkkäisessä kehyksessä (iskun hetkellinen roska ei kelpaa).
+          const ok = nowPcs >= 3 && nowTop.type.iv.length >= 3 && nowTop.score >= minScore;
+          if (ok && nowTop.name === lastNowTop) arp = false;
+          lastNowTop = ok ? nowTop.name : null;
+        }
         const res = arp
           ? matchChord(memChroma, memBass === null || mem[memBass % 12] < ARP_ON ? null : memBass % 12)
           : matchChord(smooth, r.bass === null ? null : r.bass % 12);
