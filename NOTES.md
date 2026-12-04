@@ -12,7 +12,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | synteettinen | test/chord.test.js | 35/35 |
 | kolmisoinnut + käännökset | YouTube _t0pRJdjCNw (max 1360 s) | 58/58 |
 | septimit (laatu) | YouTube AsUY_uReHTs | 15/15 |
-| kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock) | 57/67 |
+| kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock, alkaen 180 s) | 55/56 |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 74/80, juuri 80/80 |
 - **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 135/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 219/300. Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
 - Parametrihaku: `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
@@ -36,6 +36,5 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - Aito septimi täsmälleen +34 bassosta (C3 + Bb5) katoaa H7_REL-kynnyksen takia; emonuotin voimakkuus on vahvistettu arvo → vääristää suhdetta.
 - Näytepankin heikoimmat: 6, 6/9, add9, 7b9b13, dim(maj7), m13, maj13 (ks. --verbose).
 - Murtosoinnut: arpeggiomuisti tehty (createTracker), jatkokehitys: parempi testiaineisto (selkeä piano-arpeggio).
-- Spock-videon alkuosa (selitysosio 0–180 s) sotkee testiä; harkitse aikarajausta.
 - 9 vs 7, maj9 vs maj7 (hiljainen nooni); juureton voicing (Gm9 ↔ Bbmaj7).
 - Lisää pianoja: rnGNkw5vRJ8 (ei tekstityksiä), mRK0UJC2iUw (Schüler, ladattu, ei vielä testattu).

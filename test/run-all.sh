@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 node test/chord.test.js > "$OUT/syn.txt" &
 node test/youtube-eval.js "$DATA/full__t0pRJdjCNw.f32" "$DATA/_t0pRJdjCNw.en.vtt" 1360 > "$OUT/mmfull.txt" &
 node test/youtube-eval.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" > "$OUT/sev.txt" &
-node test/youtube-eval.js "$DATA/spock.f32" "$DATA/opIhUc9Rxgw.en-orig.vtt" > "$OUT/spock.txt" &
+node test/youtube-eval.js "$DATA/spock.f32" "$DATA/opIhUc9Rxgw.en-orig.vtt" 99999 180 > "$OUT/spock.txt" &
 node test/youtube-named-eval.js "$DATA/tens.f32" "$DATA/jygdRYT4g_o.en.vtt" 35-400,412-855,873-1461 before > "$OUT/before.txt" &
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
