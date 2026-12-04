@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -399,7 +399,7 @@
         const prevStruck = prevAbs;
         prevAbs = nowAbs;
         // Muistissa enintään arpKeepMax sävelluokkaa (puheen roskaa kerännyt muisti nollataan normaalisti).
-        const keepArp = P.arpKeep && memPcs >= P.arpKeep && memPcs <= P.arpKeepMax && (sinceOnset <= P.arpKeepWin || (P.arpStruckOnset > 0 && arpNotes.some((n) => nowAbs.get(n.midi) > (prevStruck.get(n.midi) || 0) * P.arpStruckOnset))) && newPcs <= 1 && struckPcs <= 1;
+        const keepArp = P.arpKeep && memPcs >= P.arpKeep && memPcs <= P.arpKeepMax && (sinceOnset <= P.arpKeepWin || (P.arpKeepQuiet && newPcs === 0 && struckPcs === 0) || (P.arpStruckOnset > 0 && arpNotes.some((n) => nowAbs.get(n.midi) > (prevStruck.get(n.midi) || 0) * P.arpStruckOnset))) && newPcs <= 1 && struckPcs <= 1;
         if (fullPcs.size >= 3 && !keepArp) {
           mem = P.arpResetStrong ? r.chroma.map((x) => (x >= Math.pow(ARP_NOTE, 0.3) ? x : 0)) : r.chroma.slice(); memBass = r.bass; arpEntries = 0;
         } else {

@@ -23,9 +23,9 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - Koko testisarjan parametrihaku: `DATA=<yt-data> node test/tune-all.js <sf>` (~1 h; hyväksyy vain, jos mikään testi ei heikkene). Parametrit CD.P, ohitus ympäristömuuttujalla CHORD_P='{"softVal":0.08}'.
 - Parametrihaku (vain testipankki, ylisovittaa): `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin). WAV-polun oltava absoluuttinen: suhteellisella polulla Edge syöttää hiljaisuutta (taso 0 %, ei virheilmoitusta). 2026-12-04: ok (Edge 158), soinnut näkyvät, ei selainvirheitä.
-- **Murtosointupankki**: `node test/arpeggio-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` (sävelet peräkkäin 0,3 s välein, pedaalilla tai kuivana) → 193/200 (pedaali 88/92, kuiva 105/108); siemen 2: 192/200. (Ennen murtosointukorjauksia 149 ja 155.)
+- **Murtosointupankki**: `node test/arpeggio-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` (sävelet peräkkäin 0,3 s välein, pedaalilla tai kuivana) → 194/200 (pedaali 89/92, kuiva 105/108); siemen 2: 193/200; siemen 3: 189/200. (Ennen murtosointukorjauksia 149 ja 155.)
 - youtube-eval laskee äänet säveljoukoittain (Adim7 = Cdim7 = sama vastaus), 2026-12-04 alkaen.
-- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 16/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
+- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 18/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
 ## Kokeiltu, ei auttanut
 - 7./8. yläsävelen vaimennus (osuu oikeaan pieneen septimiin) → heikensi.
@@ -74,6 +74,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: muistin basso nollattiin, kun muistin sävelluokkien MÄÄRÄ = kehyksen vahvojen määrä ({Bb,D} vs {D,A} → basso Bb2 → D3). Nyt verrataan joukkoja (arpBassSet). Murtosoinnut 189→193 (kuiva 101→105), siemen 2 192 (pedaali 96→95: musyng Fm7b5, B3 näytteessä 0.12 < ARP_NOTE eikä pääse muistiin kummallakaan; aiemmin basson vaihtelu jakoi äänet Fm7/Ab + Fm7 ja Fm7b5 voitti sattumalta; kuiva 96→97).
 - 2026-12-04 yleistyminen: murtosointupankki siemenillä, joita ei käytetty virityksessä: siemen 3 172→188/200, siemen 4 164→192/200 (aamun d9b8d22 → 5afd222).
 - 2026-12-04 HYLÄTTY: virtuaalinen perustaajuus (vfund): alle C3 olevan nuotin 5.+ yläsävelet vähennetään oktaavin (2. yläsävel) voimakkuudella, kun perustaajuus heikko (musyng Fm/C: C2 0.06, C3 1.0 → E4/Bb4 jäävät → C7). Pankki 137→136 (0.5) / 135 (1).
+- 2026-12-04: arpKeepQuiet: muistia ei nollata kokosointuna, jos kehyksessä ei ole yhtään muistille uutta eikä juuri iskettyä (ei-yläsävel)säveltä (kuiva F#: C4# + sen 3. ja 7. yläsävel Ab5/B6 nollasivat muistin → C#5). Murtosoinnut 193→194, 192→193, siemen 3 188→189, SHS 16→18. Honky-tonkin dim-virheet (pedaali, X6/m6) johtuvat tarkoituksellisesta kielten epävireestä: ei korjattu.
 
 ## Auki / seuraavaksi
 
