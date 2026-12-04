@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -417,7 +417,9 @@
             }
             mem[pc] = 1;
           }
-          if (mem.filter((x) => x >= ARP_ON).length === strongPcs.size) { memBass = null; arpEntries = Math.min(arpEntries, strongPcs.size); }
+          // Kaikki muistin sävelet soivat nyt (sama sävelluokkajoukko, ei pelkkä sama määrä: {Bb,D} vs {D,A}).
+          const memSame = P.arpBassSet ? mem.every((x, p) => (x >= ARP_ON) === strongPcs.has(p)) : mem.filter((x) => x >= ARP_ON).length === strongPcs.size;
+          if (memSame) { memBass = null; arpEntries = Math.min(arpEntries, strongPcs.size); }
           for (const n of strongNotes) if (memBass === null || n.midi < memBass) memBass = n.midi;
           // Vain aidosti peräkkäin soitetut sävelet: vähintään 2 uutta säveltä viimeisen kokosoinnun jälkeen.
           arp = arpEntries >= 2 && mem.filter((x) => x >= ARP_ON).length >= 3;
