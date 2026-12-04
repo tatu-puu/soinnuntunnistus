@@ -105,10 +105,11 @@ function detectFrames(fr, trackerOpts) {
   return best ? byName[best[0]] : null;
 }
 
-const pcsKey = (root, t) => t.iv.map((i) => (root + i) % 12).sort((a, b) => a - b).join(',');
+// Valinnainen kvintti (esim. m7) kuuluu joukkoon: Ab6 = Fm7/Ab
+const pcsKey = (root, t, f5) => t.iv.concat(f5 && t.opt.includes(7) ? [7] : []).map((i) => (root + i) % 12).sort((a, b) => a - b).join(',');
 function score(c, got) {
   const ok = !!got && got.root === c.root && got.type.id === c.type.id;
-  const eq = !!got && !ok && pcsKey(got.root, got.type) === pcsKey(c.root, c.type);
+  const eq = !!got && !ok && [false, true].some((f5) => pcsKey(got.root, got.type, f5) === pcsKey(c.root, c.type, f5));
   return { ok, eq, root: !!got && got.root === c.root };
 }
 

@@ -9,9 +9,13 @@ node test/youtube-eval.js "$DATA/full__t0pRJdjCNw.f32" "$DATA/_t0pRJdjCNw.en.vtt
 node test/youtube-eval.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" > "$OUT/sev.txt" &
 node test/youtube-eval.js "$DATA/spock.f32" "$DATA/opIhUc9Rxgw.en-orig.vtt" 99999 180 > "$OUT/spock.txt" &
 node test/youtube-named-eval.js "$DATA/tens.f32" "$DATA/jygdRYT4g_o.en.vtt" 35-400,412-855,873-1461 before > "$OUT/before.txt" &
+node test/youtube-eval.js "$DATA/cN6U_BOdZcQ.f32" "$DATA/cN6U_BOdZcQ.en-orig.vtt" 99999 20 356,523,714 > "$OUT/augdim.txt" &
+node test/youtube-eval.js "$DATA/_WqKHd0jxks.f32" "$DATA/_WqKHd0jxks.en-orig.vtt" 99999 20 > "$OUT/sev2.txt" &
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
 echo "kolmisoinnut:  $(grep 'sointulaatua' "$OUT/mmfull.txt")   (_t0pRJdjCNw)"
 echo "septimit:      $(grep 'sointulaatua' "$OUT/sev.txt")   (AsUY_uReHTs)"
 echo "spock:         $(grep 'sointulaatua' "$OUT/spock.txt")   (opIhUc9Rxgw)"
 echo "laajennetut:   $(grep 'Täsmälleen' "$OUT/before.txt")   (jygdRYT4g_o)"
+echo "ylin./vähenn.: $(grep 'sointulaatua' "$OUT/augdim.txt")   (cN6U_BOdZcQ)"
+echo "septimit 2:    $(grep 'sointulaatua' "$OUT/sev2.txt")   (_WqKHd0jxks)"

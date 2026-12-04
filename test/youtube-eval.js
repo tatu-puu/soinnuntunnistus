@@ -1,10 +1,13 @@
 // Oikean äänitteen testi: ear training -video, jossa vain sointulaatu kerrotaan ääneen
 // ("that is a major chord", "half diminished", "dominant seven" ...). Pohjasäveltä ei tarkisteta.
-// Käyttö: node test/youtube-eval.js <audio.f32 (48 kHz mono float32le)> <tekstitys.vtt> [max sekunnit] [min sekunnit]
+// Käyttö: node test/youtube-eval.js <audio.f32 (48 kHz mono float32le)> <tekstitys.vtt> [max sekunnit] [min sekunnit] [ohitettavat ajat, esim. 356,523]
+// Ohitettavat ajat: tekstityksen kohdat, joissa laatusana esiintyy puheessa eikä vastauksena (±2 s).
+// Sama sävelluokkajoukko hyväksytään (esim. Ab6 = Fm7/Ab), kuten testipankissa.
 const fs = require('fs');
 const CD = require('../chord.js');
 
-const [audioPath, vttPath, maxSecArg, minSecArg] = process.argv.slice(2);
+const [audioPath, vttPath, maxSecArg, minSecArg, skipArg] = process.argv.slice(2);
+const skip = skipArg ? skipArg.split(',').map(Number) : [];
 const SR = 48000, FFT = 16384, HOP = Math.round(0.09 * SR);
 const buf = fs.readFileSync(audioPath);
 const audio = new Float32Array(buf.buffer, buf.byteOffset, Math.floor(buf.length / 4));
@@ -56,7 +59,7 @@ let ok = 0, n = 0;
 const confusion = {};
 for (let i = 0; i < answers.length; i++) {
   const a = answers[i];
-  if (a.t > maxSec || a.t < minSec) continue;
+  if (a.t > maxSec || a.t < minSec || skip.some((x) => Math.abs(x - a.t) < 2)) continue;
   const from = i ? Math.max(answers[i - 1].t + 3, a.t - 15) : a.t - 15;
   const votes = {}, byName = {};
   for (const f of frames) {
@@ -65,10 +68,14 @@ for (let i = 0; i < answers.length; i++) {
     votes[s.name] = (votes[s.name] || 0) + 1; byName[s.name] = s;
   }
   const ranked = Object.entries(votes).sort((x, y) => y[1] - x[1]);
-  const got = ranked[0] ? byName[ranked[0][0]].type.id : '–';
-  const pass = got === a.q;
+  const top = ranked[0] ? byName[ranked[0][0]] : null;
+  const got = top ? top.type.id : '–';
+  const pcs = (root, t, f5) => t.iv.concat(f5 && t.opt.includes(7) ? [7] : []).map((i) => (root + i) % 12).sort((x, y) => x - y).join(',');
+  const qt = CD.CHORD_TYPES.find((t) => t.id === a.q);
+  const eq = !!top && got !== a.q && [...Array(12).keys()].some((r) => [false, true].some((f5) => pcs(r, qt, f5) === pcs(top.root, top.type, f5)));
+  const pass = got === a.q || eq;
   n++; if (pass) ok++; else { const k = `${a.q} -> ${got}`; confusion[k] = (confusion[k] || 0) + 1; }
-  console.log(`${pass ? 'OK  ' : 'FAIL'} ${a.t.toFixed(1).padStart(7)}s  oikein: ${a.q.padEnd(6)} tunnistettu: ${ranked.slice(0, 3).map(([k, v]) => `${k}(${v})`).join(' ') || '–'}`);
+  console.log(`${eq ? 'EQ  ' : pass ? 'OK  ' : 'FAIL'} ${a.t.toFixed(1).padStart(7)}s  oikein: ${a.q.padEnd(6)} tunnistettu: ${ranked.slice(0, 3).map(([k, v]) => `${k}(${v})`).join(' ') || '–'}`);
 }
 console.log(`\n${ok}/${n} sointulaatua oikein`);
 console.log('Sekaannukset:', Object.entries(confusion).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ×${v}`).join(', ') || '–');
