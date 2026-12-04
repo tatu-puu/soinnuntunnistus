@@ -97,7 +97,7 @@
    */
   function extractNotes(mags, sampleRate, fftSize, opts = {}) {
     const binHz = sampleRate / fftSize;
-    const ratio = Math.pow(2, CENTS_WIN / 1200);
+    const ratio = Math.pow(2, CENTS_WIN / 1200), HALF_ST = Math.pow(2, 50 / 1200);
     const energy = new Float64Array(MIDI_HI + 1);
 
     // Kohinataso: mediaani alueelta 60–4000 Hz
@@ -108,7 +108,12 @@
     let peak = 0;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       const f = midiToFreq(m);
-      let b0 = Math.round(f / ratio / binHz), b1 = Math.round(f * ratio / binHz);
+      // Matalissa nuoteissa (alle A#2) jokainen bini kuuluu vain lähimmälle nuotille (±50 senttiä): pyöristetty ikkuna ulottuisi naapurisävelen huippuun
+      let b0, b1;
+      if (m < 46) {
+        b0 = Math.ceil(f / HALF_ST / binHz); b1 = Math.floor(f * HALF_ST / binHz);
+        if (b0 > b1) b0 = b1 = Math.round(f / binHz);
+      } else { b0 = Math.round(f / ratio / binHz); b1 = Math.round(f * ratio / binHz); }
       if (b1 >= mags.length) break;
       let mx = 0;
       for (let b = b0; b <= b1; b++) if (mags[b] > mx) mx = mags[b];
