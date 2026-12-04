@@ -1,5 +1,6 @@
 #!/bin/sh
 # Ajaa kaikki testit rinnakkain. DATA = hakemisto, jossa YouTube-äänet (48 kHz mono f32le) ja tekstitykset.
+# lcsp.f32 = 8HrVU7KND1Y (London Contemporary School of Piano), vastaukset test/data/lcsp-8HrVU7KND1Y.json
 # Lataus: yt-dlp -f bestaudio <id>; ffmpeg -i <tiedosto> -ac 1 -ar 48000 -f f32le <nimi>.f32
 DATA=${DATA:?aseta DATA}
 OUT=${OUT:-$DATA}
@@ -11,6 +12,7 @@ node test/youtube-eval.js "$DATA/spock.f32" "$DATA/opIhUc9Rxgw.en-orig.vtt" 9999
 node test/youtube-named-eval.js "$DATA/tens.f32" "$DATA/jygdRYT4g_o.en.vtt" 35-400,412-855,873-1461 before > "$OUT/before.txt" &
 node test/youtube-eval.js "$DATA/cN6U_BOdZcQ.f32" "$DATA/cN6U_BOdZcQ.en-orig.vtt" 99999 20 356,474,523,714 > "$OUT/augdim.txt" &
 node test/youtube-eval.js "$DATA/_WqKHd0jxks.f32" "$DATA/_WqKHd0jxks.en-orig.vtt" 99999 20 > "$OUT/sev2.txt" &
+node test/progression-eval.js "$DATA/lcsp.f32" test/data/lcsp-8HrVU7KND1Y.json > "$OUT/lcsp.txt" &
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
 echo "kolmisoinnut:  $(grep 'sointulaatua' "$OUT/mmfull.txt")   (_t0pRJdjCNw)"
@@ -19,3 +21,4 @@ echo "spock:         $(grep 'sointulaatua' "$OUT/spock.txt")   (opIhUc9Rxgw)"
 echo "laajennetut:   $(grep 'Täsmälleen' "$OUT/before.txt")   (jygdRYT4g_o)"
 echo "ylin./vähenn.: $(grep 'sointulaatua' "$OUT/augdim.txt")   (cN6U_BOdZcQ)"
 echo "septimit 2:    $(grep 'sointulaatua' "$OUT/sev2.txt")   (_WqKHd0jxks)"
+echo "sointukulut:   $(tail -1 "$OUT/lcsp.txt")   (8HrVU7KND1Y, akustinen piano)"

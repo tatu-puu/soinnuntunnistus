@@ -15,6 +15,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock, alkaen 180 s) | 55/56 |
 | ylinousevat/vähennetyt + käännökset | YouTube cN6U_BOdZcQ (alk. 20 s; puhekohdat 356/523/714 ja virheellinen 474 ohitettu) | 28/29 |
 | septimit, eri soitin | YouTube _WqKHd0jxks (Joe Luegers) | 15/15 |
+| sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 24/26, osuvuus 83 % |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 74/80, juuri 80/80 |
 - **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 136/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 227/300; siemen 3: 203/300. (2026-12-04 alkaen sama säveljoukko -vertailu huomioi valinnaisen kvintin: Ab6 = Fm7/Ab.) Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
 - Parametrihaku: `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
@@ -40,6 +41,9 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: kahden sävelen duuri/molli (pohjasävel bassossa + terssi, kvintti basson 3. yläsävelen alla, esim. G3 B4 D5) hyväksytään 6 vakaan kehyksen jälkeen, ei arpeggiotilassa eikä näytetyn laajemman soinnun osajoukkona. Ilman osajoukkoehtoa septimit 15→12 (D7 hiipui D:ksi).
 
 - 2026-12-04: matalan nuotin voimakkuus oktaavin kautta (yläsävelvaimennus/epäilyraja, octK 0.25–1): testipankki heikkeni kaikissa varianteissa.
+
+- 2026-12-04: iskumuisti (chroma-maksimi 2–5 kehystä iskun jälkeen, paino 0.4/0.6/0.8): kaikki videotestit heikkenivät rajusti (laajennetut 74→38–68). Rajattu hiljaisuusvapautus (≥3 säveltä, ei arpeggio): laajennetut +1 mutta septimit −1 (Bm7 soitetaan tauon jälkeen uudelleen heikolla A6:lla) – ei erotettavissa.
+- jygdRYT4g_o 730.8 s "D flat nine": äänessä C5 eikä B → todennäköisesti Dbmaj9 (tekstityksestä puuttuu "major").
 
 ## Auki / seuraavaksi
 

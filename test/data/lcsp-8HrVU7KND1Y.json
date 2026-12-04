@@ -1,0 +1,8 @@
+[
+  { "from": 103, "to": 162, "chords": ["Dmaj7", "Fmaj7", "Em7", "Ebmaj7"] },
+  { "from": 186, "to": 231, "chords": ["Csus2", "F"], "also": ["Cadd9", "G9sus4"] },
+  { "from": 258, "to": 310, "chords": ["Cmaj7", "Bm7", "Am7", "Gmaj7"] },
+  { "from": 431, "to": 480, "chords": ["Dm7", "Gm7", "C7", "Fmaj7"] },
+  { "from": 515, "to": 590, "chords": ["Ab7", "Db7", "Gb7", "B7"] },
+  { "from": 705, "to": 760, "chords": ["Cm7", "F7", "Dm7", "G7", "Em7", "A7", "Ebm7", "Ab7"] }
+]
