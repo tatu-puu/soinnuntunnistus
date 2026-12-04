@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, relOnsetFrames: 4, relOnsetWin: 4 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -304,7 +304,7 @@
     const minScore = opts.minScore ?? P.minScore;
     const stableFrames = opts.stableFrames ?? P.stableFrames;
     let smooth = new Array(12).fill(0);
-    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0;
+    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0, silentRun = 0;
     const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
     const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
     let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99, onsets = 0, shownOnset = 0;
@@ -320,9 +320,12 @@
         const db = 20 * Math.log10(rms + 1e-9);
         if (db < gateDb) {
           smooth = smooth.map((x) => x * 0.8);
+          // Tauon jälkeen alkava murtosointu aloittaa tyhjästä muistista.
+          if (++silentRun >= P.arpSilence && P.arpSilence > 0) { mem = mem.map(() => 0); memBass = null; arpEntries = 0; }
           lastRms = rms;
           return { silent: true, db };
         }
+        silentRun = 0;
         const onset = rms > lastRms * 1.8 && rms > 0.005;
         lastRms = rms;
         sinceOnset = onset ? 0 : sinceOnset + 1;
@@ -339,7 +342,9 @@
         smooth = smooth.map((x, i) => x * (1 - a) + r.chroma[i] * a);
 
         // Murtosointu (arpeggio): kun kerralla soi alle 3 säveltä, sävelet kerätään hiipuvaan muistiin.
-        const strongNotes = r.notes.filter((n) => n.energy > ARP_NOTE);
+        // Puolisävelen päässä selvästi vahvemmasta nuotista oleva sävel on iskun vuotoa (F#3:n viereen F3), ei soitettu.
+        const eOf = new Map(r.notes.map((n) => [n.midi, n.energy]));
+        const strongNotes = r.notes.filter((n) => n.energy > ARP_NOTE && !(P.arpLeak > 0 && [n.midi - 1, n.midi + 1].some((m) => (eOf.get(m) || 0) > n.energy * P.arpLeak)));
         // Arpeggiomuistiin ei oteta säveltä, joka on samassa kehyksessä soivan matalamman nuotin yläsävel (3., 5., 6.).
         const allMidis = new Set(r.notes.map((n) => n.midi));
         const arpNotes = strongNotes.filter((n) => ![19, 28, 31].some((st) => allMidis.has(n.midi - st)));
@@ -360,7 +365,8 @@
           // Vain aidosti peräkkäin soitetut sävelet: vähintään 2 uutta säveltä viimeisen kokosoinnun jälkeen.
           arp = arpEntries >= 2 && mem.filter((x) => x >= ARP_ON).length >= 3;
         }
-        const memChroma = mem.map((x) => (x >= ARP_ON ? x : 0));
+        // Kaikki muistissa olevat sävelet on soitettu: hiipuminen ei saa pudottaa varhaista säveltä soinnusta (A C Eb F# -> Cdim).
+        const memChroma = mem.map((x) => (x >= ARP_ON ? Math.max(x, P.arpFlat) : 0));
         const res = arp
           ? matchChord(memChroma, memBass === null || mem[memBass % 12] < ARP_ON ? null : memBass % 12)
           : matchChord(smooth, r.bass === null ? null : r.bass % 12);

@@ -65,10 +65,15 @@ for (let i = 0; i < answers.length; i++) {
   for (const f of frames) {
     if (f.t < from || f.t > a.t - 0.5 || !f.out.current) continue;
     const s = f.out.shown;
-    votes[s.name] = (votes[s.name] || 0) + 1; byName[s.name] = s;
+    // Äänet lasketaan säveljoukoittain: Adim7 ja Cdim7 (sama joukko, eri basso) ovat sama vastaus.
+    const k = s.tones.slice().sort((x, y) => x - y).join(',');
+    votes[k] = (votes[k] || 0) + 1;
+    (byName[k] = byName[k] || {})[s.name] = (byName[k][s.name] || 0) + 1;
   }
-  const ranked = Object.entries(votes).sort((x, y) => y[1] - x[1]);
-  const top = ranked[0] ? byName[ranked[0][0]] : null;
+  const ranked = Object.entries(votes).sort((x, y) => y[1] - x[1])
+    .map(([k, v]) => [Object.entries(byName[k]).sort((x, y) => y[1] - x[1]).map(([nm]) => nm).join('='), v, k]);
+  const repr = (k) => { for (const f of frames) if (f.out.current && f.out.shown && f.out.shown.tones.slice().sort((x, y) => x - y).join(',') === k && f.out.shown.name === ranked[0][0].split('=')[0]) return f.out.shown; };
+  const top = ranked[0] ? repr(ranked[0][2]) : null;
   const got = top ? top.type.id : '–';
   const pcs = (root, t, f5) => t.iv.concat(f5 && t.opt.includes(7) ? [7] : []).map((i) => (root + i) % 12).sort((x, y) => x - y).join(',');
   const qt = CD.CHORD_TYPES.find((t) => t.id === a.q);

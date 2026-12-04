@@ -15,12 +15,14 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock, alkaen 180 s) | 55/56 |
 | ylinousevat/vähennetyt + käännökset | YouTube cN6U_BOdZcQ (alk. 20 s; puhekohdat 356/523/714 ja virheellinen 474 ohitettu) | 28/29 |
 | septimit, eri soitin | YouTube _WqKHd0jxks (Joe Luegers) | 15/15 |
-| sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 24/26, osuvuus 83 % |
+| sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 24/26, osuvuus 84 % |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 77/80, juuri 80/80 |
 - **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 137/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 227/300; siemen 3: 204/300. (2026-12-04 alkaen sama säveljoukko -vertailu huomioi valinnaisen kvintin: Ab6 = Fm7/Ab.) Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
 - Koko testisarjan parametrihaku: `DATA=<yt-data> node test/tune-all.js <sf>` (~1 h; hyväksyy vain, jos mikään testi ei heikkene). Parametrit CD.P, ohitus ympäristömuuttujalla CHORD_P='{"softVal":0.08}'.
 - Parametrihaku (vain testipankki, ylisovittaa): `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin).
+- **Murtosointupankki**: `node test/arpeggio-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` (sävelet peräkkäin 0,3 s välein, pedaalilla tai kuivana) → 168/200 (pedaali 88/92, kuiva 80/108); siemen 2: 167/200. (Ennen murtosointukorjauksia 149 ja 155.)
+- youtube-eval laskee äänet säveljoukoittain (Adim7 = Cdim7 = sama vastaus), 2026-12-04 alkaen.
 - Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 12/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
 ## Kokeiltu, ei auttanut
@@ -55,6 +57,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: rekisteririippuva yläsävelvaimennus (harmSlope ±0.1/±0.2): jokainen heikensi laajennettuja 74→73 ja lisäksi septimejä tai pankkia.
 
 - 2026-12-04: pidon nopea vapautus: jos näytetty sointu on peräisin edellisestä iskusta ja sen ylimääräinen sävel katoaa (<5 %) heti uuden iskun jälkeen, pito vapautuu 4 kehyksessä (muuten 6). Laajennetut 74→77 (Cmaj9→Cmaj7, C13→C9, C13→C7). Ilman "edellisestä iskusta" -ehtoa pankki −1 (m13:n 13. hiipui).
+
+- 2026-12-04: murtosointumuisti: (1) puolisävelen päässä yli 2× vahvemmasta nuotista oleva sävel on iskun vuotoa, ei lasketa (F#3:n viereen F3 nollasi muistin "kokosointuna"), (2) muisti tyhjenee 2 hiljaisen kehyksen jälkeen, (3) muistin kaikki sävelet painolla 1 (hiipunut aloitussävel ei pudota dim7:ää dim:ksi). Murtosointupankki 149→168, 155→167. HYLÄTTY: päällekkäin soivat murtosoinnun sävelet eivät nollaa muistia (pedaali −2), sävel muistiin vasta 2 kehyksen jälkeen (pankki −1).
 
 ## Auki / seuraavaksi
 
