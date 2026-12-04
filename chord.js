@@ -76,7 +76,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -195,7 +195,14 @@
     const SOFT_VAL = opts.softVal ?? P.softVal, SOFT_RAW = opts.softRaw ?? P.softRaw;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       let suspect = false;
-      for (const st of SUSPECT_ST) if (m - st >= MIDI_LO && src[m - st] > energy[m] * 2) suspect = true;
+      // Käänteinen 5. osasävelsääntö: huippu on selvästi ennustetun osasävelen yläpuolella (lähellä tasavirettä) → oikea nuotti,
+      // vaikka alemman nuotin yläsävelvaimennus olisi poistanut sen (C2 + E4 avoimessa asettelussa).
+      let rv = resid[m], h5real = false;
+      if (P.h5real > 0 && m >= P.h5realLo && src[m - 28] > 0 && energy[m] > 0) {
+        const pred = centsOff(m - 28) - 13.69 + P.h5stretch, c = centsOff(m);
+        if (c - pred > P.h5real && Math.abs(c) < P.h5realEt) { h5real = true; rv = Math.max(rv, energy[m] * P.h5realK); }
+      }
+      for (const st of SUSPECT_ST) if (m - st >= MIDI_LO && src[m - st] > energy[m] * 2 && !(h5real && st === 28)) suspect = true;
       // 5. yläsävel (puhdas terssi) on ~14 senttiä tasavireisen alapuolella: matalalla oleva huippu alemman nuotin +28 kohdalla on yläsävel.
       if (P.h5dev < 0 && m >= P.h5lo && src[m - 28] > energy[m] * P.h5rel) {
         // Ennustettu 5. osasävel alemman nuotin mitatusta taajuudesta (puhdas terssi −13.7 c + venytys); huipun pitää osua siihen.
@@ -204,10 +211,10 @@
       }
       // 7. yläsävel (+34, pieni septimi): pitää olla selvästi voimakkaampi kuin pelkkä yläsävel olisi.
       const p7 = m - 34 >= MIDI_LO ? Math.max(src[m - 34], resid[m - 34]) : 0;
-      if (p7 > 0 && resid[m] < p7 * H7_REL) continue;
-      if (resid[m] > thr * (suspect ? HARM_THR : 1)) {
-        notes.push({ midi: m, energy: resid[m] / rmax });
-        chroma[m % 12] = Math.max(chroma[m % 12], Math.pow(resid[m] / rmax, 0.3));
+      if (p7 > 0 && rv < p7 * H7_REL) continue;
+      if (rv > thr * (suspect ? HARM_THR : 1)) {
+        notes.push({ midi: m, energy: rv / rmax });
+        chroma[m % 12] = Math.max(chroma[m % 12], Math.pow(rv / rmax, 0.3));
       } else if (SOFT_VAL > 0 && raw[m] > rmax * SOFT_RAW) {
         // Yläsävelvaimennus poisti nuotin, mutta raakaenergiaa on selvästi: voi olla oikeasti soitettu
         // (esim. kvintti oktaavin yläpuolella). Heikko läsnäolo.
