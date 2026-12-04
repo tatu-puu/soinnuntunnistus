@@ -65,7 +65,7 @@ for (const font of fonts) {
     const notes = t.iv.map((iv) => base + iv);
     if (rnd() < 0.5) notes.push(base + 12);
     const audio = render(font, notes, dry);
-    if (process.env.ARP_DUMP && font + ' ' + notes.map(CD.midiName).join(' ') === process.env.ARP_DUMP) fs.writeFileSync(process.env.ARP_DUMP_OUT, Buffer.from(audio.buffer));
+    if (process.env.ARP_DUMP && font + (dry ? ' dry ' : ' pedal ') + notes.map(CD.midiName).join(' ') === process.env.ARP_DUMP) fs.writeFileSync(process.env.ARP_DUMP_OUT, Buffer.from(audio.buffer));
     const fr = frames(audio, false);
     const tracker = CD.createTracker();
     const lastOn = 0.05 + (notes.length - 1) * STEP;

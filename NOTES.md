@@ -60,6 +60,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 - 2026-12-04: murtosointumuisti: (1) puolisävelen päässä yli 2× vahvemmasta nuotista oleva sävel on iskun vuotoa, ei lasketa (F#3:n viereen F3 nollasi muistin "kokosointuna"), (2) muisti tyhjenee 2 hiljaisen kehyksen jälkeen, (3) muistin kaikki sävelet painolla 1 (hiipunut aloitussävel ei pudota dim7:ää dim:ksi). Murtosointupankki 149→168, 155→167. HYLÄTTY: päällekkäin soivat murtosoinnun sävelet eivät nollaa muistia (pedaali −2), sävel muistiin vasta 2 kehyksen jälkeen (pankki −1).
 
+- 2026-12-04: murtosoinnun kokosointunollauksen viivästys (3+ säveltä vasta 2. kehyksessä tai sävelten pysyvyydellä vahvistettuna): kuivat murtosoinnut 80→89/108, mutta sointukulut 84→79–81 % (kävelevän basson jaksoissa väärä sointu jää pitoon) ja pankki −1. Rajaus yhden vahvan sävelen kehyksiin: hyöty vain +1–2. HYLÄTTY.
+
 ## Auki / seuraavaksi
 
 - cN6U_BOdZcQ 135.6 s: dim -> Cm7b5. Eb4:n perustaajuus on heikompi kuin sen 3. yläsävel Bb5, jota vaimennus (vahvistamaton emo) ei poista. Epäilyraja vahvistetulla emolla (boostPar 0.5/1) ei auttanut. (474.1 s: video soittaa Ab4 D5 F#5, ei ylinousevaa -> ohitettu.)
