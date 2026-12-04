@@ -14,10 +14,10 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | septimit (laatu) | YouTube AsUY_uReHTs | 15/15 |
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock, alkaen 180 s) | 55/56 |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 74/80, juuri 80/80 |
-- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 135/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 219/300. Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
+- **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 136/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 222/300; siemen 3: 200/300. Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
 - Parametrihaku: `node test/tune.js <sf> 40` (koordinaattihaku CD.P:lle, harjoitus siemen 1, tarkistus siemen 3, ~6 min). Generaattori: test/bench-lib.js.
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin).
-- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 11/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
+- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 12/52 (oli 2/52). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
 ## Kokeiltu, ei auttanut
 - 7./8. yläsävelen vaimennus (osuu oikeaan pieneen septimiin) → heikensi.
@@ -34,6 +34,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 - 2026-12-04: hiljaisuus vapauttaa pidon (silenceRelease 2/4/8): septimit 15→14, ei hyötyä. w3-vaimennus 0.35/0.4/0.45: ei parannusta. Kontaminoituneiden iskukehysten esto: ei vaikutusta.
 - Perustavanlaatuinen rajoite: sävel tasan duodesimin (+19) päässä toisesta sointusävelestä (esim. F3 A3 E5) on erottamaton A3:n 3. yläsävelestä.
+
+- 2026-12-04: kahden sävelen duuri/molli (pohjasävel bassossa + terssi, kvintti basson 3. yläsävelen alla, esim. G3 B4 D5) hyväksytään 6 vakaan kehyksen jälkeen, ei arpeggiotilassa eikä näytetyn laajemman soinnun osajoukkona. Ilman osajoukkoehtoa septimit 15→12 (D7 hiipui D:ksi).
 
 ## Auki / seuraavaksi
 

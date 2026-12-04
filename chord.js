@@ -70,7 +70,7 @@
   const NOTATIONS = { pop: 'Pop', jazz: 'Jazz', fi: 'Suomi', sol: 'Do-Re-Mi' };
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
-  const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3 };
+  const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6 };
 
   const MIDI_LO = 36;  // C2
   const MIDI_HI = 96;  // C7
@@ -377,9 +377,13 @@
         }
         // Soinnun vaihtoon tarvitaan nykyisessä kehyksessä riittävästi eri säveliä (hiipuva yksittäinen nuotti ei ole sointu).
         const pcsNow = arp ? 3 : new Set(r.notes.filter((n) => n.energy > 0.02).map((n) => n.midi % 12)).size;
-        if (top.score >= minScore && pcsNow >= Math.min(3, top.type.iv.length)) {
+        // Kvintti puuttuu (osuu basson 3. yläsävelen alle, esim. G3 B4 D5): pohjasävel bassossa + terssi riittää duuriin/molliin.
+        // Ei kuitenkaan hiipuvan laajemman soinnun jäänteenä (D7 -> D+F#).
+        const fifthHidden = (top.type.id === 'maj' || top.type.id === 'min') && r.bass !== null && r.bass % 12 === top.root && !(shown && isSubset(top, shown));
+        const dyad = pcsNow < 3;
+        if (top.score >= minScore && pcsNow >= (fifthHidden && !arp ? 2 : Math.min(3, top.type.iv.length))) {
           if (candidate === top.name) candCount++; else { candidate = top.name; candCount = 1; }
-          if (candCount >= stableFrames && (!shown || shown.name !== top.name)) { shown = top; changed = true; }
+          if (candCount >= (dyad ? P.dyadFrames : stableFrames) && (!shown || shown.name !== top.name)) { shown = top; changed = true; }
         }
         return { silent: false, db, onset, r, res, top, shown, changed, current: shown && shown.name === top.name };
       },
