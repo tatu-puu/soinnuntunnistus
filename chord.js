@@ -76,7 +76,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 8, h7stretch: 5, h7rel: 1 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 8, h7stretch: 5, h7rel: 1, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subRel: 0.1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -147,6 +147,18 @@
     for (let m = MIDI_LO; m <= MIDI_HI; m++) if (energy[m] > emax) emax = energy[m];
     let bassM = -1;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) if (energy[m] > emax * BASS_MIN) { bassM = m; break; }
+    // Alarajan (C2) alapuolella soiva perussävel (F1 = 44 Hz): sen 2. osasävel on alin nuotti, mutta 3. (kvintti), 5. ja 6. osasävel
+    // näkyisivät omina nuotteinaan. Tunnistetaan omasta spektrihuipusta (ei ikkunaa: puolisävel < bin) ja vaimennetaan osasävelet 2. osasävelen voimakkuudella.
+    const subHit = new Uint8Array(MIDI_HI + 1);
+    if (P.subBass > 0) for (let m = MIDI_LO - 12; m < MIDI_LO; m++) {
+      const f = midiToFreq(m) * tuneMul, k0 = Math.round(f / binHz);
+      let k = k0; for (const j of [k0 - 1, k0 + 1]) if (mags[j] > mags[k]) k = j;
+      if (k <= 0 || mags[k] < mags[k - 1] || mags[k] < mags[k + 1]) continue;
+      const y0 = mags[k - 1], y1 = mags[k], y2 = mags[k + 1], den = y0 - 2 * y1 + y2, fp = (k + (den < 0 ? (0.5 * (y0 - y2)) / den : 0)) * binHz;
+      const ref = energy[m + 12];
+      if (Math.abs(1200 * Math.log2(fp / f)) > P.subCents || ref <= emax * P.subMin || y1 * y1 < ref * P.subRel || y1 < noise * 4) continue;
+      for (const { st, w } of HARMONICS) if (st > 12 && m + st <= MIDI_HI) { resid[m + st] = Math.max(0, resid[m + st] - ref * w * w * 4 * P.subBass); if (P.subNoBoost) subHit[m + st] = 1; }
+    }
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
       if (resid[m] <= 0) continue;
       for (const { st, w } of HARMONICS) {
@@ -167,7 +179,7 @@
         if (t > MIDI_HI) break;
         add += Math.min(raw[t], energy[m] * 16) * w * 0.5;
       }
-      boosted[m] += Math.min(add, raw[m + 12] || 0);
+      if (!subHit[m]) boosted[m] += Math.min(add, raw[m + 12] || 0);
     }
     // Matalassa rekisterissä (alle E3) puolisävelen päässä olevista nuoteista pidetään vain vahvempi (oma energia).
     for (let m = MIDI_LO; m < 52; m++) {
