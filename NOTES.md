@@ -16,6 +16,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | ylinousevat/vähennetyt + käännökset | YouTube cN6U_BOdZcQ (alk. 20 s; puhekohdat 356/523/714 ja virheellinen 474 ohitettu) | 28/29 |
 | septimit, eri soitin | YouTube _WqKHd0jxks (Joe Luegers) | 15/15 |
 | sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 24/26, osuvuus 84 % |
+| kolmisoinnut kokonaisina + murrettuina, kertoja puhuu välissä | YouTube DTi7BrdHLl0 (korvaharjoitus, alk. 20 s; 412 puhetta, ohitettu) | 28/30 |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 77/80, juuri 80/80 |
 - **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 137/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 227/300; siemen 3: 204/300. (2026-12-04 alkaen sama säveljoukko -vertailu huomioi valinnaisen kvintin: Ab6 = Fm7/Ab.) Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
 - Koko testisarjan parametrihaku: `DATA=<yt-data> node test/tune-all.js <sf>` (~1 h; hyväksyy vain, jos mikään testi ei heikkene). Parametrit CD.P, ohitus ympäristömuuttujalla CHORD_P='{"softVal":0.08}'.
@@ -63,6 +64,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: murtosoinnun kokosointunollauksen viivästys (3+ säveltä vasta 2. kehyksessä tai sävelten pysyvyydellä vahvistettuna): kuivat murtosoinnut 80→89/108, mutta sointukulut 84→79–81 % (kävelevän basson jaksoissa väärä sointu jää pitoon) ja pankki −1. Rajaus yhden vahvan sävelen kehyksiin: hyöty vain +1–2. HYLÄTTY.
 
 ## Auki / seuraavaksi
+
+- DTi7BrdHLl0 438.7 s: Baug (B4 Eb5 G5) kokonaisena, G5 hyvin heikko (0.07) → C#9; 630.1 s: Gm/Bb (Bb4 D5 G5), G5 katoaa iskun jälkeen → kahden sävelen sääntö näyttää Bb. Kokeiltu: kahden sävelen sääntö estetty, jos soinnun ulkopuolinen sävel kuului äskettäin (isku / hiipuva muisti 0.85–0.97): ei riittänyt (Gm/Bb ei ehdi vakiintua), hylätty.
 
 - cN6U_BOdZcQ 135.6 s: dim -> Cm7b5. Eb4:n perustaajuus on heikompi kuin sen 3. yläsävel Bb5, jota vaimennus (vahvistamaton emo) ei poista. Epäilyraja vahvistetulla emolla (boostPar 0.5/1) ei auttanut. (474.1 s: video soittaa Ab4 D5 F#5, ei ylinousevaa -> ohitettu.)
 
