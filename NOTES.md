@@ -78,6 +78,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: arpKeepQuiet: muistia ei nollata kokosointuna, jos kehyksessä ei ole yhtään muistille uutta eikä juuri iskettyä (ei-yläsävel)säveltä (kuiva F#: C4# + sen 3. ja 7. yläsävel Ab5/B6 nollasivat muistin → C#5). Murtosoinnut 193→194, 192→193, siemen 3 188→189, SHS 16→18. Honky-tonkin dim-virheet (pedaali, X6/m6) johtuvat tarkoituksellisesta kielten epävireestä: ei korjattu.
 - 2026-12-04: lowLeakSrc: matalan rekisterin (alle E3) puolisävelnaapuriaan heikompi nuotti (vuoto, esim. voimakkaan C2:n viereen C#2) ei enää toimi yläsävelpäätelmien lähteenä (SUSPECT- ja 7. yläsävel -sääntö). Ennen C#2 poisti B4:n "7. yläsävelenään" → Cm(maj7) → Cm. Korvaharjoitus 2: 94→98/110, näytepankki 137→139 (pohjasävel 171→170), siemen 2 228→229, epävire −45 13→14, muut ennallaan.
 - 2026-12-04: uudet sointutyypit add4, m(add4), m(maj9), 11 (terssillä), maj11 (prior 0.85–0.90). Korvaharjoitus 2: 98→102/110, siemen 3 204→205, muut ennallaan (siemen 2 pohjasävel 268→267). Jäljellä: add4 → sus4 ×3 (E = C:n 5. yläsävel → heikko), C ↔ C5 tasapeli ×2, maj11/11/m13 ×1.
+- 2026-12-04 HYLÄTTY: arpSemiNow (murtosoinnun puolisävelsääntö ei poista naapuria, joka soi yhä kehyksessä ≥0.15/0.3): korvaharjoitus 2 ei muutu (197), LCSP 86→84 %. add4 → sus4 -virheissä E4 myös hiipuu fyysisesti nopeasti (−35 → −50 dB 0,5 s:ssa, F4 hitaammin) ja on C2:n 5. yläsävel.
 
 ## Auki / seuraavaksi
 
