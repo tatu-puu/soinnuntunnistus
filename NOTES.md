@@ -45,6 +45,10 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: iskumuisti (chroma-maksimi 2–5 kehystä iskun jälkeen, paino 0.4/0.6/0.8): kaikki videotestit heikkenivät rajusti (laajennetut 74→38–68). Rajattu hiljaisuusvapautus (≥3 säveltä, ei arpeggio): laajennetut +1 mutta septimit −1 (Bm7 soitetaan tauon jälkeen uudelleen heikolla A6:lla) – ei erotettavissa.
 - jygdRYT4g_o 730.8 s "D flat nine": äänessä C5 eikä B → todennäköisesti Dbmaj9 (tekstityksestä puuttuu "major").
 
+- 2026-12-04: ikkunaäänestys (3/4 tai 3/5 kehystä, myös bassosta riippumatta) ei auttanut nopeissa kulkuissa (LCSP 705–760 s, kävelevä basso + puhe): testipankki −2…−3. maj7#5-mallit toimivat puhtaalla chromalla; virheet tulevat nuottierottelusta.
+- Testiksi kelpaamattomat: A77nl8P4KJ8 (ei tekstityksiä), mRK0UJC2iUw Schüler (luento, vastaukset eivät seuraa sointuja: 18/42 näennäisesti).
+- Selaintesti (scratchpad/e2e/run.js, puppeteer siellä) 2026-12-04: ei virheitä.
+
 ## Auki / seuraavaksi
 
 - cN6U_BOdZcQ 135.6 s: dim -> Cm7b5. Eb4:n perustaajuus on heikompi kuin sen 3. yläsävel Bb5, jota vaimennus (vahvistamaton emo) ei poista. Epäilyraja vahvistetulla emolla (boostPar 0.5/1) ei auttanut. (474.1 s: video soittaa Ab4 D5 F#5, ei ylinousevaa -> ohitettu.)
@@ -54,4 +58,4 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - Näytepankin heikoimmat: 6, 6/9, add9, 7b9b13, dim(maj7), m13, maj13 (ks. --verbose).
 - Murtosoinnut: arpeggiomuisti tehty (createTracker), jatkokehitys: parempi testiaineisto (selkeä piano-arpeggio).
 - 9 vs 7, maj9 vs maj7 (hiljainen nooni); juureton voicing (Gm9 ↔ Bbmaj7).
-- Lisää pianoja: rnGNkw5vRJ8 (ei tekstityksiä), mRK0UJC2iUw (Schüler, ladattu, ei vielä testattu).
+- Lisää pianoja: rnGNkw5vRJ8 (ei tekstityksiä). Ehdokkaita: Ot06-woWmm0 ja ysNrf-janPQ (MartinPiano1, vastaukset luennon lopussa → vaatisi käsin tehdyn aikataulun kuten LCSP).
