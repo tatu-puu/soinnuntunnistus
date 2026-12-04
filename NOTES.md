@@ -80,6 +80,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-04: uudet sointutyypit add4, m(add4), m(maj9), 11 (terssillä), maj11 (prior 0.85–0.90). Korvaharjoitus 2: 98→102/110, siemen 3 204→205, muut ennallaan (siemen 2 pohjasävel 268→267). Jäljellä: add4 → sus4 ×3 (E = C:n 5. yläsävel → heikko), C ↔ C5 tasapeli ×2, maj11/11/m13 ×1.
 - 2026-12-04 HYLÄTTY: arpSemiNow (murtosoinnun puolisävelsääntö ei poista naapuria, joka soi yhä kehyksessä ≥0.15/0.3): korvaharjoitus 2 ei muutu (197), LCSP 86→84 %. add4 → sus4 -virheissä E4 myös hiipuu fyysisesti nopeasti (−35 → −50 dB 0,5 s:ssa, F4 hitaammin) ja on C2:n 5. yläsävel.
 - 2026-12-04 HYLÄTTY: korvaharjoitus 2:n Cmaj13 → Am11/C (sama säveljoukko, maj13 prior 0.85 < m11 0.935). (a) maj13 prior 0.9/0.935: korvaharj. 2 197→199, mutta laajennetut (jygdRYT4g_o) 77→76. (b) sameSetBass (saman säveljoukon bassojuurinen tulkinta voittaa, tol 0.05–0.2): korvaharj. 2 ei parane (valinnaiset sävelet tekevät joukoista eriävät), laajennetut 77→76 (aidosti monitulkintaiset, esim. C6 = Am7/C).
+- 2026-12-04 HYLÄTTY: 5. yläsävelen (+28, duuriterssi) vähennyksen kevennys h5w (maj11/add4 → sus4, kun E4 = C2:n 5. yläsävel): 0.8 → korvaharj. 2 197→198, LCSP 86→85 %; 0.6 → 199, pankki 139→138, LCSP 84 %.
 
 ## Auki / seuraavaksi
 
