@@ -13,7 +13,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | kolmisoinnut + käännökset | YouTube _t0pRJdjCNw (max 1360 s) | 58/58 |
 | septimit (laatu) | YouTube AsUY_uReHTs | 15/15 |
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock, alkaen 180 s) | 55/56 |
-| ylinousevat/vähennetyt + käännökset | YouTube cN6U_BOdZcQ (alk. 20 s, puhekohdat 356/523/714 ohitettu) | 28/30 |
+| ylinousevat/vähennetyt + käännökset | YouTube cN6U_BOdZcQ (alk. 20 s; puhekohdat 356/523/714 ja virheellinen 474 ohitettu) | 28/29 |
 | septimit, eri soitin | YouTube _WqKHd0jxks (Joe Luegers) | 15/15 |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 74/80, juuri 80/80 |
 - **Näytepankki** (5 pianoa, satunnaiset soinnut/voicingit/käännökset, puhelin-EQ): `node test/sample-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` → 136/200 (sama säveljoukko, siemen 1); siemen 2, 60/piano: 227/300; siemen 3: 203/300. (2026-12-04 alkaen sama säveljoukko -vertailu huomioi valinnaisen kvintin: Ab6 = Fm7/Ab.) Tarkista muutokset myös toisella siemenellä (ylisovitus). Näytteet: gleitz.github.io/midi-js-soundfonts (FluidR3_GM, MusyngKite, FatBoy acoustic_grand_piano; FluidR3 bright_acoustic_piano; MusyngKite honkytonk_piano), MIDI 33–100 → <midi>.f32.
@@ -43,7 +43,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 
 ## Auki / seuraavaksi
 
-- cN6U_BOdZcQ: dim -> Cm7b5 (135.6 s) ja aug -> Abm7b5 (474.1 s): ylimääräinen sävel, selvitä.
+- cN6U_BOdZcQ 135.6 s: dim -> Cm7b5. Eb4:n perustaajuus on heikompi kuin sen 3. yläsävel Bb5, jota vaimennus (vahvistamaton emo) ei poista. Epäilyraja vahvistetulla emolla (boostPar 0.5/1) ei auttanut. (474.1 s: video soittaa Ab4 D5 F#5, ei ylinousevaa -> ohitettu.)
 
 - **Odottaa päätöstä: haara `odottaa/matala-ikkuna`** – matalien nuottien (alle A#2) taajuusikkuna pyöristyi naapurisävelen huippuun (Eb2 näkyi D2:na). Korjaus: testipankki +1/+5/+4 (siemenet 1/2/3), mutta laajennetut 74→73 (yksi äänestys 10 vs 9 kääntyi Bmaj9→Bmaj7). Ei yhdistetty sääntöjen takia.
 - Aito septimi täsmälleen +34 bassosta (C3 + Bb5) katoaa H7_REL-kynnyksen takia; emonuotin voimakkuus on vahvistettu arvo → vääristää suhdetta.
