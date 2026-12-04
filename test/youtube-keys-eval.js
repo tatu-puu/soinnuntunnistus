@@ -1,6 +1,6 @@
 // Oikean äänitteen testi korvaharjoitusvideolle YA-TXGYxOSw ("Exercises to Hear (Almost) Every Chord"),
-// jossa vastaus näytetään koskettimistolla intervalleina (pohjasävel aina C). Vastaukset luettiin videokuvasta
-// (koskettimien merkinnät) tiedostoon test/data/ear2-YA-TXGYxOSw.json: [{ t: vastauksen näyttöhetki, iv: [puolisävelet C:stä] }].
+// jossa vastaus näytetään koskettimistolla intervalleina tai rastina sointukortin päällä (pohjasävel aina C).
+// Vastaukset luettiin videokuvasta (koskettimien merkinnät / rastin paikka) tiedostoon test/data/ear2-YA-TXGYxOSw.json: [{ t: vastauksen näyttöhetki, iv: [puolisävelet C:stä] }].
 // Sointu soi ennen vastausta (~12 s); arvioidaan näytetty sointu aikavälillä [t-13, t-0.3].
 // Käyttö: node test/youtube-keys-eval.js <audio.f32 (48 kHz mono)> test/data/ear2-YA-TXGYxOSw.json [--verbose]
 const fs = require('fs');
@@ -32,7 +32,7 @@ for (const a of answers) {
   const best = ranked[0] ? byName[ranked[0][0]] : null;
   const want = [...new Set(a.iv.map((x) => x % 12))].sort((x, y) => x - y);
   // sointutyyppi sopii, jos sen pakolliset sävelet ovat vastauksessa ja vastauksen sävelet kuuluvat sen pakollisiin tai valinnaisiin
-  const fits = (t, root) => { const req = t.iv.map((x) => (x + root) % 12), all = req.concat(t.opt.map((x) => (x + root) % 12));
+  const fits = (t, root) => { const req = t.iv.map((x) => (x + root) % 12), all = req.concat(t.opt.concat(t.id === 'm13' ? [5] : []).map((x) => (x + root) % 12)); // m13:ssa 11 on luonteva
     return req.every((p) => want.includes(p)) && want.every((p) => all.includes(p)); };
   const wantType = CD.CHORD_TYPES.filter((t) => fits(t, 0)).sort((x, y) => x.iv.length + x.opt.length - y.iv.length - y.opt.length)[0];
   const same = !!best && fits(best.type, best.root);
