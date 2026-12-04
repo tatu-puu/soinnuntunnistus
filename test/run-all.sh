@@ -14,6 +14,8 @@ node test/youtube-eval.js "$DATA/cN6U_BOdZcQ.f32" "$DATA/cN6U_BOdZcQ.en-orig.vtt
 node test/youtube-eval.js "$DATA/_WqKHd0jxks.f32" "$DATA/_WqKHd0jxks.en-orig.vtt" 99999 20 > "$OUT/sev2.txt" &
 node test/youtube-eval.js "$DATA/DTi7BrdHLl0.f32" "$DATA/DTi7BrdHLl0.en-orig.vtt" 99999 20 412 > "$OUT/ear.txt" &
 node test/progression-eval.js "$DATA/lcsp.f32" test/data/lcsp-8HrVU7KND1Y.json > "$OUT/lcsp.txt" &
+(node test/detune.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" 45 "$OUT/det+45.f32" "$OUT/det+45.vtt" && node test/youtube-eval.js "$OUT/det+45.f32" "$OUT/det+45.vtt" > "$OUT/det+45.txt") &
+(node test/detune.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" -45 "$OUT/det-45.f32" "$OUT/det-45.vtt" && node test/youtube-eval.js "$OUT/det-45.f32" "$OUT/det-45.vtt" > "$OUT/det-45.txt") &
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
 echo "kolmisoinnut:  $(grep 'sointulaatua' "$OUT/mmfull.txt")   (_t0pRJdjCNw)"
@@ -24,3 +26,4 @@ echo "ylin./vähenn.: $(grep 'sointulaatua' "$OUT/augdim.txt")   (cN6U_BOdZcQ)"
 echo "septimit 2:    $(grep 'sointulaatua' "$OUT/sev2.txt")   (_WqKHd0jxks)"
 echo "korvaharj.:    $(grep 'sointulaatua' "$OUT/ear.txt")   (DTi7BrdHLl0, kolmisoinnut kok./murr.)"
 echo "sointukulut:   $(tail -1 "$OUT/lcsp.txt")   (8HrVU7KND1Y, akustinen piano)"
+echo "epävire ±45:  $(grep sointulaatua "$OUT/det+45.txt" | cut -d" " -f1) / $(grep sointulaatua "$OUT/det-45.txt" | cut -d" " -f1)   (septimit AsUY_uReHTs ±45 senttiä)"

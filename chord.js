@@ -71,7 +71,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 2, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -108,13 +108,16 @@
     const slice = Array.from(mags.subarray ? mags.subarray(lo, hi) : mags.slice(lo, hi)).sort((a, b) => a - b);
     const noise = slice[Math.floor(slice.length / 2)] || 1e-12;
 
+    // Viritys: opts.tune senttiä tasavireestä (A4 = 440 Hz). Nuottien ikkunat siirretään sen mukaan.
+    const tuneMul = Math.pow(2, (opts.tune || 0) / 1200);
+    const peakBin = new Int32Array(MIDI_HI + 1);
     let peak = 0;
     for (let m = MIDI_LO; m <= MIDI_HI; m++) {
-      const f = midiToFreq(m);
+      const f = midiToFreq(m) * tuneMul;
       let b0 = Math.round(f / ratio / binHz), b1 = Math.round(f * ratio / binHz);
       if (b1 >= mags.length) break;
       let mx = 0;
-      for (let b = b0; b <= b1; b++) if (mags[b] > mx) mx = mags[b];
+      for (let b = b0; b <= b1; b++) if (mags[b] > mx) { mx = mags[b]; peakBin[m] = b; }
       // Vaaditaan paikallinen huippu: nuotin oma ikkuna on vahvempi kuin naapurinuottien välissä oleva laakso
       const e = mx > noise * 4 ? mx * mx : 0;
       energy[m] = e;
@@ -197,7 +200,20 @@
     }
     let bass = null;
     for (const n of notes) if (n.energy > 0.08) { bass = n.midi; break; }
-    return { notes, chroma, bass, peak, noise };
+    // Vahvojen nuottien huippujen poikkeama tasavireestä (senttiä, parabolinen interpolointi) viritysarviota varten.
+    // Vain C2–B5: diskantin venytetty viritys ja matalan rekisterin karkea taajuusresoluutio vääristäisivät.
+    const devs = [];
+    for (const n of notes) {
+      if (n.soft || n.energy < 0.1 || n.midi < 36 || n.midi > 83) continue;
+      const b = peakBin[n.midi];
+      if (b <= 0 || b + 1 >= mags.length) continue;
+      const y0 = mags[b - 1], y1 = mags[b], y2 = mags[b + 1];
+      const den = y0 - 2 * y1 + y2;
+      const d = den < 0 ? (0.5 * (y0 - y2)) / den : 0;
+      const c = 1200 * Math.log2(((b + d) * binHz) / midiToFreq(n.midi));
+      if (Math.abs(c) < 50) devs.push({ c, w: n.energy });
+    }
+    return { notes, chroma, bass, peak, noise, devs };
   }
 
   function normalize(v) {
@@ -308,6 +324,9 @@
     const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
     const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
     let prevAbs = new Map();
+    // Viritysarvio: hiipuva histogrammi huippujen poikkeamista (1 sentin lokerot, -50..49).
+    const tuneHist = new Float64Array(100);
+    let tune = 0, tuneW = 0;
     let lastRms = 0, candidate = null, candCount = 0, shown = null, sinceOnset = 99, onsets = 0, shownOnset = 0;
     // Hiipuva sointu: korkeat jännitesävelet vaimenevat ensin. Ilman uutta iskua sointua ei vaihdeta sen osajoukkoon.
     // Pohjasävelestä riippumatta: esim. Bb6 (Bb D F G) on hiipuvan Gm7:n (G Bb D F) osajoukko.
@@ -315,6 +334,7 @@
     return {
       get smooth() { return smooth; },
       get shown() { return shown; },
+      get tune() { return tune; },
       /** rms: lineaarinen RMS, gateDb: hiljaisuuskynnys dBFS */
       /** pre: valmiiksi laskettu extractNotes-tulos (testien välimuisti), muuten lasketaan */
       process(mags, rms, sampleRate, fftSize, gateDb, pre) {
@@ -331,7 +351,23 @@
         lastRms = rms;
         sinceOnset = onset ? 0 : sinceOnset + 1;
         if (onset) onsets++;
-        const r = pre || extractNotes(mags, sampleRate, fftSize);
+        if (P.tuneFixed !== undefined) tune = P.tuneFixed;
+        const r = pre || extractNotes(mags, sampleRate, fftSize, { tune });
+        if (P.tune && r.devs) {
+          for (let i = 0; i < 100; i++) tuneHist[i] *= P.tuneDecay;
+          tuneW *= P.tuneDecay;
+          for (const d of r.devs) { tuneHist[((Math.round(d.c) % 100) + 150) % 100] += d.w; tuneW += d.w; }
+          if (tuneW > P.tuneMinW) {
+            // Suurin ±5 sentin ikkunan summa (ympyränä), painotettu keskiarvo ikkunan sisällä.
+            let best = -1, bi = 0;
+            for (let i = 0; i < 100; i++) { let sum = 0; for (let k = -5; k <= 5; k++) sum += tuneHist[(i + k + 100) % 100]; if (sum > best) { best = sum; bi = i; } }
+            let sw = 0, sc = 0;
+            for (let k = -5; k <= 5; k++) { const w = tuneHist[(bi + k + 100) % 100]; sw += w; sc += w * (bi - 50 + k); }
+            const est = sw > 0 ? sc / sw : 0;
+            // Vain selvä huippu kelpaa (puhe ja kohina hajottavat histogrammin).
+            if (best >= tuneW * P.tuneConf) tune = Math.abs(est) >= P.tuneMin ? Math.max(-49, Math.min(49, est)) : 0;
+          }
+        }
         // Kohinakehys (puhe, kolahdus): monta vahvaa vierekkäistä puolisäveltä. Ei käytetä soinnun päättelyyn.
         const strong = new Set(r.notes.filter((n) => n.energy > 0.1).map((n) => n.midi));
         let adjacent = 0;
