@@ -123,6 +123,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-05 HYVÄKSYTTY: uusi sointutyyppi 7b9#9 [0,1,3,4,10]+[7], prior 0.90. Vaikea 183→187 (C E Bb C# Eb ×2, D F# C Eb F, C# F B D E), muut ennallaan (murtosoinnut 195/195/193, pankki 144/241/222).
 - 2026-12-05 UUSI TESTI: studioears (SmCS_foH1xc, StudioEars, 12 sointua C4–E5: kolmisoinnut, sus, maj7/7/m7/m7b5/dim7/m(maj7)) → 12/12 ilman muutoksia. Vastaukset luettu ruudun sinisistä/oransseista koskettimista.
 - 2026-12-05 HYVÄKSYTTY: 7b9b13-prior 0.85 → 0.90: siemen3 222→223, muut ennallaan. HYLÄTTY: dimmaj7-prior 0.90 (siemen1 +2, 10 parasta 57→56).
+- 2026-12-05 HYVÄKSYTTY: priorihaku (uusi test/tune-prior.js + CHORD_PRIOR-ympäristömuuttuja chord.js:ssä; jokainen tyyppi ±0.025 koko sarjaa vastaan): 13b9 0.96, 7alt 0.91, mmaj9 0.925, dimmaj7 0.875. Korvaharj. 2 211→212, pankki 144/241/223 → 145/242/225, muut ennallaan (murtosoinnut 195/195/193, shs 22). Muut priorit paikallisessa optimissa ±0.025:llä.
 
 ## Auki / seuraavaksi
 

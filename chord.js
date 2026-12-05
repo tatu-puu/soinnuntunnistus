@@ -53,15 +53,15 @@
     T('7b9#9', [0, 1, 3, 4, 10], [7], 0.900, '7b9#9', '7♭9♯9', '7-9+9', 'septimi, alennettu ja ylinousseva nooni'),
     T('7#11',  [0, 4, 6, 10], [2, 7], 0.935, '7#11', '7♯11', '7+11', 'lyydis-dominantti'),
     T('7b13',  [0, 4, 8, 10], [2], 0.850, '7b13', '7♭13', '7-13', 'septimi, alennettu tredesimi'),
-    T('13b9',  [0, 1, 4, 9, 10], [], 0.935, '13b9', '13♭9', '13-9', 'tredesimi, alennettu nooni'),
-    T('7alt',  [0, 3, 4, 8, 10], [1], 0.935, '7alt', '7alt', '7alt', 'altered-dominantti (♯9 ♭13)'),
+    T('13b9',  [0, 1, 4, 9, 10], [], 0.960, '13b9', '13♭9', '13-9', 'tredesimi, alennettu nooni'),
+    T('7alt',  [0, 3, 4, 8, 10], [1], 0.910, '7alt', '7alt', '7alt', 'altered-dominantti (♯9 ♭13)'),
     T('7b9b13', [0, 1, 4, 8, 10], [], 0.900, '7b9b13', '7♭9♭13', '7-9-13', 'septimi, ♭9 ♭13'),
     T('add4',  [0, 4, 5, 7], [], 0.900, 'add4', 'add4', 'add4', 'lisätty kvartti'),
     T('madd4', [0, 3, 5, 7], [], 0.900, 'm(add4)', '-(add4)', 'm(add4)', 'molli, lisätty kvartti'),
-    T('mmaj9', [0, 2, 3, 11], [7], 0.900, 'm(maj9)', '-Δ9', 'm(maj9)', 'molli, suuri nooni'),
+    T('mmaj9', [0, 2, 3, 11], [7], 0.925, 'm(maj9)', '-Δ9', 'm(maj9)', 'molli, suuri nooni'),
     T('11',    [0, 4, 5, 10], [2, 7], 0.870, '11', '11', '11', 'undesimi'),
     T('maj11', [0, 4, 5, 11], [2, 7], 0.870, 'maj11', 'Δ11', 'maj11', 'suuri undesimi'),
-    T('dimmaj7', [0, 3, 6, 11], [], 0.850, 'dim(maj7)', '°Δ7', 'dim(maj7)', 'vähennetty, suuri septimi'),
+    T('dimmaj7', [0, 3, 6, 11], [], 0.875, 'dim(maj7)', '°Δ7', 'dim(maj7)', 'vähennetty, suuri septimi'),
   ];
 
   // Sävelnimet merkintätavoittain
@@ -81,6 +81,8 @@
     harmThr: 4, h7Rel: 0.12, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 2, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2.5, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, arpCycle: 2, arpCyclePrev: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 11, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, h5sub: 6, h7real: 18, h7realEt: 9, h7realRel: 0.05, h5subHi: 45, h5subTol: 6, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
+  // Samoin sointutyyppien priorit: CHORD_PRIOR='{"m9":0.96}'.
+  if (typeof process !== 'undefined' && process.env && process.env.CHORD_PRIOR) { const o = JSON.parse(process.env.CHORD_PRIOR); for (const ct of CHORD_TYPES) if (ct.id in o) ct.prior = o[ct.id]; }
 
   const MIDI_LO = 36;  // C2
   const MIDI_HI = 96;  // C7
