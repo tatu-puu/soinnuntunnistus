@@ -47,6 +47,7 @@
     T('13',    [0, 4, 9, 10], [2, 7], 0.935, '13', '13', '13', 'tredesimi'),
     T('m13',   [0, 3, 9, 10], [2, 7], 0.935, 'm13', '-13', 'm13', 'mollin tredesimi'),
     T('maj13', [0, 4, 9, 11], [2, 7], 0.850, 'maj13', 'Δ13', 'maj13', 'suuri tredesimi'),
+    T('maj13#11', [0, 4, 6, 9, 11], [2, 7], 0.900, 'maj13#11', 'Δ13♯11', 'maj13+11', 'lyydinen tredesimi (suuri tredesimi, ylinousseva undesimi)'),
     // muunnellut dominantit
     T('7b9',   [0, 1, 4, 10], [7], 0.935, '7b9', '7♭9', '7-9', 'septimi, alennettu nooni'),
     T('7#9',   [0, 3, 4, 10], [7], 0.935, '7#9', '7♯9', '7+9', 'septimi, ylinousseva nooni (Hendrix)'),
