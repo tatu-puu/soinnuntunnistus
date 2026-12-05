@@ -120,6 +120,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-05 HYLÄTTY: tilt (rekisterikallistus: chroma-paino × (1 + tilt·(m − tiltLo)/12) yli tiltLo, kynnys ennallaan; vaikea Ab7#9 → Ab7: B5 0.08–0.28). 0.5: vaikea 182, s1 145 (pohjasävel 176), korvaharj. 2 −1; 0.35: vaikea 182, s1 143, 10 parasta 56; 0.25: 10 parasta 55; 1: korvaharj. 2 207, 10 parasta 54; tiltLo 67/72 ei parempi.
 - 2026-12-05 UUSI TESTI: visat 3 (PianoLoom Fp6tZMH5yuk 10/10, gQM9l-V3hok 10/10, GHmaTMCeQOA 3/8) → 23/28 ilman tunnistinmuutoksia. GHmaTMCeQOA:n virheet (D → Dmaj7, Em → Em7 ×2, Cm → Cm(add9)) = sama ~170–200 Hz lovi kuin visat 2:ssa (G3/F#3 perustaajuus puuttuu → 3. osasävel näkyy septiminä).
 - 2026-12-05 HYVÄKSYTTY: uusi sointutyyppi m9b5 (ø9, puolivähennetty nooni) [0,2,3,6,10], prior 0.90. Vaikea 181→183 (7b9b13 juurettomana = F#m9b5: F# A C E Ab), muut ennallaan (murtosoinnut 195/195/193, pankki 144/241/222). Prior 0.935 ei lisähyötyä.
+- 2026-12-05 HYVÄKSYTTY: uusi sointutyyppi 7b9#9 [0,1,3,4,10]+[7], prior 0.90. Vaikea 183→187 (C E Bb C# Eb ×2, D F# C Eb F, C# F B D E), muut ennallaan (murtosoinnut 195/195/193, pankki 144/241/222).
 
 ## Auki / seuraavaksi
 

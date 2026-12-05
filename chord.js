@@ -50,6 +50,7 @@
     // muunnellut dominantit
     T('7b9',   [0, 1, 4, 10], [7], 0.935, '7b9', '7♭9', '7-9', 'septimi, alennettu nooni'),
     T('7#9',   [0, 3, 4, 10], [7], 0.935, '7#9', '7♯9', '7+9', 'septimi, ylinousseva nooni (Hendrix)'),
+    T('7b9#9', [0, 1, 3, 4, 10], [7], 0.900, '7b9#9', '7♭9♯9', '7-9+9', 'septimi, alennettu ja ylinousseva nooni'),
     T('7#11',  [0, 4, 6, 10], [2, 7], 0.935, '7#11', '7♯11', '7+11', 'lyydis-dominantti'),
     T('7b13',  [0, 4, 8, 10], [2], 0.850, '7b13', '7♭13', '7-13', 'septimi, alennettu tredesimi'),
     T('13b9',  [0, 1, 4, 9, 10], [], 0.935, '13b9', '13♭9', '13-9', 'tredesimi, alennettu nooni'),
