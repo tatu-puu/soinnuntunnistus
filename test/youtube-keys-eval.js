@@ -16,7 +16,7 @@ let exact = 0, setOk = 0, n = 0;
 const confusion = {};
 for (const a of answers) {
   // jokainen sointu omana pätkänään (kuten erillinen kuuntelukerta), lämmittely 2 s
-  const from = a.from ?? a.t - 13, to = a.to ?? a.t - 0.3, s0 = Math.round((from - 2) * SR), s1 = Math.round(to * SR);
+  const from = a.from ?? a.t - 13, to = a.to ?? a.t - 0.3, s0 = Math.max(0, Math.round((from - 2) * SR)), s1 = Math.round(to * SR);
   const b = Buffer.alloc((s1 - s0) * 4); fs.readSync(fd, b, 0, b.length, s0 * 4);
   const audio = new Float32Array(b.buffer, b.byteOffset, b.length / 4);
   const tracker = CD.createTracker();
