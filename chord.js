@@ -76,7 +76,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.08, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 8, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
+    harmThr: 4, h7Rel: 0.15, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 4, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, arpCycle: 2, arpCyclePrev: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 8, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -373,7 +373,7 @@
     const minScore = opts.minScore ?? P.minScore;
     const stableFrames = opts.stableFrames ?? P.stableFrames;
     let smooth = new Array(12).fill(0);
-    let mem = new Array(12).fill(0), memBass = null, arpEntries = 0, goneCount = 0, silentRun = 0, lastNowTop = null;
+    let mem = new Array(12).fill(0), memT = new Array(12).fill(0), frameNo = 0, restartT = -1, cycStart = 0, prevCyc = 0, memBass = null, arpEntries = 0, goneCount = 0, silentRun = 0, lastNowTop = null;
     const RELEASE_LVL = opts.releaseLvl ?? 0.05, RELEASE_FRAMES = opts.releaseFrames ?? 6;
     const ARP_DECAY = opts.arpDecay ?? 0.95, ARP_ON = 0.3, ARP_NOTE = opts.arpNote ?? 0.15;
     let prevAbs = new Map();
@@ -400,6 +400,7 @@
           return { silent: true, db };
         }
         silentRun = 0;
+        frameNo++;
         const onset = rms > lastRms * 1.8 && rms > 0.005;
         lastRms = rms;
         sinceOnset = onset ? 0 : sinceOnset + 1;
@@ -454,11 +455,20 @@
         // Muistissa enintään arpKeepMax sävelluokkaa (puheen roskaa kerännyt muisti nollataan normaalisti).
         const keepArp = P.arpKeep && memPcs >= P.arpKeep && memPcs <= P.arpKeepMax && (sinceOnset <= P.arpKeepWin || (P.arpKeepQuiet && newPcs === 0 && struckPcs === 0) || (P.arpStruckOnset > 0 && arpNotes.some((n) => nowAbs.get(n.midi) > (prevStruck.get(n.midi) || 0) * P.arpStruckOnset))) && newPcs <= 1 && struckPcs <= 1;
         if (fullPcs.size >= 3 && !keepArp) {
-          mem = P.arpResetStrong ? r.chroma.map((x) => (x >= Math.pow(ARP_NOTE, 0.3) ? x : 0)) : r.chroma.slice(); memBass = r.bass; arpEntries = 0;
+          mem = P.arpResetStrong ? r.chroma.map((x) => (x >= Math.pow(ARP_NOTE, 0.3) ? x : 0)) : r.chroma.slice(); memBass = r.bass; arpEntries = 0; prevCyc = cycStart = frameNo; restartT = -1;
         } else {
           mem = mem.map((x) => x * ARP_DECAY);
           for (const n of arpNotes) {
             const pc = n.midi % 12;
+            // Uusi murtosointukierros: pohjasävel isketään uudelleen. Jos sen jälkeen tulee muistille uusi sävel, edellisen kierroksen
+            // uudelleen iskemättömät sävelet ovat vanhaa sointua (C Eb F# | C E Ab: F# ei kuulu Caug:iin).
+            const struckNow = nowAbs.get(n.midi) > (prevStruck.get(n.midi) || 0) * P.arpStruck;
+            if (P.arpCycle && struckNow && mem[pc] >= ARP_ON && memBass !== null && pc === memBass % 12 && frameNo - memT[pc] > P.arpCycle) { restartT = frameNo; if (P.arpCyclePrev) { prevCyc = cycStart; cycStart = frameNo; } }
+            if (P.arpCycle && mem[pc] < ARP_ON && restartT > 0 && !(P.arpCyclePrev && memT[pc] >= prevCyc)) {
+              for (let p = 0; p < 12; p++) if (p !== pc && mem[p] >= ARP_ON && memT[p] < restartT) mem[p] = 0;
+              restartT = -1;
+            }
+            if (struckNow || mem[pc] < ARP_ON) memT[pc] = frameNo;
             // Uusi sävel puolisävelen päässä muistissa olevasta (E -> Eb): edellinen sointu on vaihtunut.
             // Poikkeus: murtosoinnun alimman sävelen (pohjasävel) alapuolella oleva puolisävel on suuri septimi (Bb D A), ei vaihtunut sointu.
             if (mem[pc] < ARP_ON) {

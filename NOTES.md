@@ -15,7 +15,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 | kolmisoinnut, eri piano | YouTube opIhUc9Rxgw (Spock, alkaen 180 s; 619 s puhetta "test number two ... augmented", ohitettu) | 55/55 |
 | ylinousevat/vähennetyt + käännökset | YouTube cN6U_BOdZcQ (alk. 20 s; puhekohdat 356/523/714 ja virheellinen 474 ohitettu) | 28/29 |
 | septimit, eri soitin | YouTube _WqKHd0jxks (Joe Luegers) | 15/15 |
-| sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 26/26, osuvuus 86 % (2026-12-05 semiFreq) |
+| sointukulut, akustinen piano (maj7/m7/7/sus2, 6 kulkua) | YouTube 8HrVU7KND1Y (LCSP), test/progression-eval.js + test/data/lcsp-8HrVU7KND1Y.json | löytyi 26/26, osuvuus 87 % (2026-12-05 semiFreq, arpCycle) |
 | epävireinen piano ±45 senttiä | septimit AsUY_uReHTs resamplattuna (test/detune.js) | 13/15 / 13/15 (ilman viritysarviota 8/15 / 1/15) |
 | kolmisoinnut kokonaisina + murrettuina, kertoja puhuu välissä | YouTube DTi7BrdHLl0 (korvaharjoitus, alk. 20 s; 412 puhetta, ohitettu) | 29/30 |
 | 7/9/11/13/altered (juuri+tyyppi) | YouTube jygdRYT4g_o (Salamander) | 77/80, juuri 80/80 |
@@ -100,6 +100,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
   - Jatko 2026-12-05: bassM voi olla vuotava puolisävelnaapuri (Bm: Bb2-vuoto, oikea basso B2) → bassReal (alin vahva, ei naapuriaan heikompi) korjasi s3:n Bm-tapauksen (201). Selittäjän vaatimus resid > 0, etäisyys ≤ 19, yläraja ≤ C6 eivät poistaneet: s2 honky Emaj7 [E3 Ab3 B4 Eb6 E6] → E (235→234) ja epävire −45 Bdim7 (14→13, murrettu sointu, tasapeli). Ei vielä hyväksyttävissä.
   - Jatko 2 (semiFreq-perustason päällä, bassReal + selittäjä resid>0): ylin./vähenn. 28→29, visat 18→19, s1 142→143; mutta sointukulut 86→85 %, epävire −45 14→13, s2 238→237. HYLÄTTY toistaiseksi — vaihdetaan toiseen heikkouteen.
 - 2026-12-05 HYVÄKSYTTY: semiFreq + semiFreqTol 20 — matalan rekisterin (alle E3) puolisävelparista valitaan interpoloidun huipun taajuuden mukaan, kun molempien ikkunoiden maksimi on sama bini JA huippu on ≤ 20 c jommastakummasta; muuten vanha energiasääntö (kaksi aidosti soivaa säveltä → huippu välissä). Korjasi mm. fluid/bright Eb2 → D2 ja best10 C#2 → C2 (3291 s). Tulokset: sointukulut 24→26/26 (86 %), pankki s2 235→238 (pohjasävel 267→271), s3 211→216 (253→256), s1 pohjasävel 170→172; muut ennallaan. Tol 25: korvaharj. 2 209→208.
+- 2026-12-05 HYVÄKSYTTY: arpCycle 2 + arpCyclePrev — murtosointumuistin uusi kierros: kun muistin alin sävel (memBass) isketään uudelleen (>2 kehystä edellisestä) ja sen jälkeen tulee muistille uusi sävel, joka ei soinut edellisellä kierroksella, poistetaan sävelet, joita ei ole isketty uudelleen kierroksen alun jälkeen (SHS: C Eb F# | C E Ab → F# jäi Caug:iin → Cmaj7#11/Ab7#5). Kokosointu nollaa kierrokset. SHS 19→21, sointukulut 86→87 %, muut ennallaan (murtosoinnut s1–s3 195/195/192). Ilman arpCyclePrev-ehtoa: epävire −45 14→13, murtosoinnut s2 −1 (hiipunut ja uudelleen isketty sävel näytti uudelta).
 
 ## Auki / seuraavaksi
 
