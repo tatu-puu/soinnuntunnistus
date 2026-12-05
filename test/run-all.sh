@@ -8,7 +8,7 @@
 # pl_hard.f32 = NDRTo6A8ZVs (PianoLoom "The Hardest Chord Test in the World", 200 sointua: 7b9, m7b5, kvarttipinot, 13, 7#5 …), vastaukset test/data/hard-NDRTo6A8ZVs.json (siniset koskettimet, test/tools/video-keys24.js oletusasettelulla)
 # pl_lvl1/pl_mm2/pl_mm3.f32 = Fp6tZMH5yuk, gQM9l-V3hok, GHmaTMCeQOA (PianoLoom, 14 valkoista; mm3:ssa sama ~170–200 Hz lovi kuin visat 2:ssa)
 # studioears.f32 = SmCS_foH1xc (StudioEars, oikea piano, 12 sointua)
-# quiz_eRIy.f32 = eRIyw09U5k4 (sointutyyppivisa, 20 sointua; pohjasävelet päätelty, sus2/sus4-käännökset samat sävelet)
+# quiz_eRIy.f32, quiz_zKvhIzmV9yk.f32 = Mostly Ear Training -sointutyyppivisat 1 ja 3 (20 sointua, vain laatu; Quiz 2 6A3SSlDQ12Y:n ääni on sama kuin Quiz 1:n → ei käytetty)
 # best10.f32 = DREWHjk2JLo (Joe Lueger "The 10 Best Chords"), vastaukset test/data/best10-DREWHjk2JLo.json (videon koskettimiston korostukset)
 # Lataus: yt-dlp -f bestaudio <id>; ffmpeg -i <tiedosto> -ac 1 -ar 48000 -f f32le <nimi>.f32
 DATA=${DATA:?aseta DATA}
@@ -33,6 +33,7 @@ for v in ear-_jfg1iQUP74 notes-BFHZJNvzFdg; do node test/youtube-keys-eval.js "$
 node test/youtube-keys-eval.js "$DATA/pl_hard.f32" test/data/hard-NDRTo6A8ZVs.json > "$OUT/hard.txt" &
 node test/youtube-keys-eval.js "$DATA/studioears.f32" test/data/studioears-SmCS_foH1xc.json > "$OUT/studioears.txt" &
 node test/youtube-keys-eval.js "$DATA/quiz_eRIy.f32" test/data/quiz-eRIyw09U5k4.json > "$OUT/quiz.txt" &
+node test/youtube-keys-eval.js "$DATA/quiz_zKvhIzmV9yk.f32" test/data/quiz-zKvhIzmV9yk.json > "$OUT/quiz3.txt" &
 for v in lvl1-Fp6tZMH5yuk mm2-gQM9l-V3hok mm3-GHmaTMCeQOA; do node test/youtube-keys-eval.js "$DATA/pl_${v%%-*}.f32" test/data/pl_$v.json > "$OUT/pl3_${v%%-*}.txt" & done
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
@@ -49,7 +50,7 @@ echo "visat:         $(grep -h 'Täsmälleen' "$OUT"/pl_*.txt | awk -F'[ /]+' '{
 echo "visat 2:       $(grep -h 'Täsmälleen' "$OUT"/pl2_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (_jfg1iQUP74, BFHZJNvzFdg)"
 echo "visat 3:       $(grep -h 'Täsmälleen' "$OUT"/pl3_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (Fp6tZMH5yuk, gQM9l-V3hok, GHmaTMCeQOA)"
 echo "studioears:    $(grep -h 'Täsmälleen' "$OUT/studioears.txt" | awk -F'[ /]+' '{print $3 "/" $4}')   (SmCS_foH1xc, C4–E5, kolmi- ja nelisoinnut)"
-echo "tyyppivisa:    $(grep -h 'Täsmälleen' "$OUT/quiz.txt" | awk -F'[ /]+' '{print $3 "/" $4}')   (eRIyw09U5k4, sointutyyppivisa)"
+echo "tyyppivisat:   $(grep -h 'Täsmälleen' "$OUT/quiz.txt" | awk -F'[ /]+' '{print $3 "/" $4}') + $(grep -h 'Täsmälleen' "$OUT/quiz3.txt" | awk -F'[ /]+' '{print $3 "/" $4}')   (eRIyw09U5k4, zKvhIzmV9yk, vain sointutyyppi)"
 echo "vaikea:        $(grep -h 'Täsmälleen' "$OUT/hard.txt" | awk -F'[ /]+' '{print $3 "/" $4}')   (NDRTo6A8ZVs, 200 sointua)"
 echo "10 parasta:    $(grep 'Täsmälleen' "$OUT/best10.txt")   (DREWHjk2JLo, kolmi- ja nelisoinnut, myös avoimet asettelut)"
 echo "sointukulut:   $(tail -1 "$OUT/lcsp.txt")   (8HrVU7KND1Y, akustinen piano)"

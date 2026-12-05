@@ -4,6 +4,7 @@
 // Sointu soi ennen vastausta (~12 s); arvioidaan näytetty sointu aikavälillä [t-13, t-0.3].
 // Toinen muoto (test/data/best10-DREWHjk2JLo.json, "The 10 Best Chords"): [{ from, to, notes: [midi] }] = videon
 // koskettimiston sinisellä korostetut koskettimet; pohjasäveltä ei vaadita (sus2/sus4-käännökset ym. samat sävelet).
+// Kolmas muoto (test/data/quiz-*.json, sointutyyppivisat): [{ from, to, q: tyypin id }] = pelkkä laatu.
 // Käyttö: node test/youtube-keys-eval.js <audio.f32 (48 kHz mono)> test/data/ear2-YA-TXGYxOSw.json [--verbose]
 const fs = require('fs');
 const CD = require('../chord.js');
@@ -32,6 +33,14 @@ for (const a of answers) {
   }
   const ranked = Object.entries(votes).sort((x, y) => y[1] - x[1]);
   const best = ranked[0] ? byName[ranked[0][0]] : null;
+  if (a.q) { // kolmas muoto: vain sointutyyppi (visa kertoo laadun, ei pohjasäveltä); sus2/sus4 ovat toistensa käännöksiä
+    const SUS = ['sus2', 'sus4'];
+    const ok = !!best && (best.type.id === a.q || (SUS.includes(a.q) && SUS.includes(best.type.id)));
+    n++; if (ok) { exact++; setOk++; }
+    if (!ok) { const k = `${a.q} -> ${best ? best.type.id : '–'}`; confusion[k] = (confusion[k] || 0) + 1; }
+    if (verbose) console.log(`${ok ? 'OK  ' : 'FAIL'} ${a.from.toFixed(1).padStart(7)}s  oikein: ${a.q.padEnd(9)} tunnistettu: ${ranked.slice(0, 3).map(([k, v]) => `${k}(${v})`).join(' ') || '–'}`);
+    continue;
+  }
   const want = [...new Set((a.iv || a.notes).map((x) => x % 12))].sort((x, y) => x - y);
   const root = a.notes ? null : 0;
   // sointutyyppi sopii, jos sen pakolliset sävelet ovat vastauksessa ja vastauksen sävelet kuuluvat sen pakollisiin tai valinnaisiin
