@@ -134,6 +134,8 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-05 UUSI TESTI: seitsensoinnut (Aural Skills Guru "Identify the 7th Chord" Level 1 #1–#8, 80 sointua avoimessa asettelussa: maj7, 7, m7, m7b5, dim7; vain laatu, vastaukset kuvauksesta, kysymysajat videokuvan numeron vaihdoista) → 74/80. Virheet: m7 → m9, maj7 → maj9 ×2, maj7 → maj7#11, dim7 → m7b5, m7b5 → m7.
 - 2026-12-05 TUTKITTU: seitsensointujen Amaj7 → Amaj9 (9iCXi6L48H0 Q2): E4 paisuu hitaasti (perustaajuus 0.12, mutta E5 0.36 ja B5 0.42 raakana) → B5 = heikon perustaajuuden 3. osasävel, sama +19-moniselitteisyys kuin boostH3:ssa. Kokeiltu ilman vaikutusta: (a) murtosointumuistin yläsävelsuodatin äsken soineille nuoteille (arpHarmWin), (b) +19-nuotti pois, jos alempi nuotti soi äsken ≥ 4× vahvempana (hiipuva huippuenergia 0.9/kehys): E4:n edellinen huippu oli jo hiipunut. Ei korjattu.
 - 2026-12-05 Priorihaun 3. kierros: ei yhtään hyväksyttyä muutosta → priorit paikallisessa optimissa (±0.025).
+- 2026-12-05 Priorihaku 4 (17 tyyppiä, mukana tyyppivisat ja seitsensoinnut): ei hyväksyttyä. Lähin: 7sus4 0.925 → tyyppivisa 3 19→20, mutta pankki s2/s3 −1 kumpikin.
+- 2026-12-05 UUSI TESTI: classical squeak (Classical Squeak / RCM, 6 videota, vain laatu, vastaukset nuottikuvista): CDNlcs219r0 nopeat kierrokset (1/2/4 sointua putkeen, 0.75 s/sointu) 26/28, pikasarjat 5yc9-gjnkMk 11/12, ij9chfJjxYw 12/12, 8KjsLAKHVUo 14/15, neliääniset käännökset zcklCTLwkHA ja 653ywE6KjQA 10/10 + 10/10 → yht. 83/87. Virheet: D7 (D4 F#4 A4 C5) → D ×2 (C5 raakana 0.08–0.23, kasvaa vasta lopussa), Abaug/D7 nopeassa 4 soinnun sarjassa ei vakiinnu.
 
 ## Auki / seuraavaksi
 
