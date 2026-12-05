@@ -15,7 +15,7 @@
     T('min',   [0, 3, 7], [], 1.000, 'm', '-', 'm', 'molli'),
     T('dim',   [0, 3, 6], [], 0.965, 'dim', '°', 'dim', 'vähennetty'),
     T('aug',   [0, 4, 8], [], 0.950, 'aug', '+', '+', 'ylinousseva'),
-    T('sus2',  [0, 2, 7], [], 0.950, 'sus2', 'sus2', 'sus2', 'sus2'),
+    T('sus2',  [0, 2, 7], [], 0.975, 'sus2', 'sus2', 'sus2', 'sus2'),
     T('sus4',  [0, 5, 7], [], 0.965, 'sus4', 'sus4', 'sus4', 'sus4'),
     T('5',     [0, 7], [], 0.850, '5', '5', '5', 'kvintti (power chord)'),
     // nelisoinnut
@@ -33,7 +33,7 @@
     T('maj7#5', [0, 4, 8, 11], [], 0.935, 'maj7#5', 'Δ7♯5', 'maj7+5', 'suuri septimi, ylinousseva kvintti'),
     // lisäsävelet
     T('add9',  [0, 2, 4, 7], [], 0.950, 'add9', 'add9', 'add9', 'lisätty nooni'),
-    T('madd9', [0, 2, 3, 7], [], 0.935, 'm(add9)', '-(add9)', 'm(add9)', 'molli, lisätty nooni'),
+    T('madd9', [0, 2, 3, 7], [], 0.960, 'm(add9)', '-(add9)', 'm(add9)', 'molli, lisätty nooni'),
     T('69',    [0, 2, 4, 9], [7], 0.935, '6/9', '6/9', '6/9', 'seksti-nooni'),
     T('m69',   [0, 2, 3, 9], [7], 0.935, 'm6/9', '-6/9', 'm6/9', 'mollin seksti-nooni'),
     // laajennetut
