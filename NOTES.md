@@ -131,6 +131,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-05: vaikea (NDRTo6A8ZVs) Bbm → Bbm(add9) ×2 ja Bb → Bbadd9: PianoLoomin F5-näytteessä komponentti C6:n kohdalla (1.5 × F5, 0.24–0.30; F4:n 5. osasävel A6 puuttuu, joten ei puuttuvan perustaajuuden 3. osasävel). Soitinkohtainen → ei korjattu.
 - 2026-12-05 HYVÄKSYTTY: uusi tyyppi maj13#11 [0 4 6 9 11] + opt 9/5, priori 0.90 (C D E F# G A B tunnistui Am13:ksi, koska tyyppiä ei ollut). Korvaharj. 2 212→214, muut ennallaan (pankki 143/147/174, 227/243/271, 215/226/261 sama kuin ilman tyyppiä; murtosoinnut 195/195/193, shs 22). Priori 0.935: Cm13 → Ebmaj13#11 ×4 (sama säveljoukko).
 - 2026-12-05 UUSI TESTI: tyyppivisa 3 (zKvhIzmV9yk, sama kanava) → 19/20 (C#sus2 → Eb7sus4). youtube-keys-eval sai kolmannen muodon { from, to, q } (vain laatu, sus2/sus4 samaksi), ja tyyppivisa 1 muutettiin siihen (pohjasäveliä ei enää päätellä tunnistimesta; tulos sama 16/20). Quiz 2 (6A3SSlDQ12Y) hylätty: ääniraita bitilleen sama kuin Quiz 1:n, mutta vastaukset eri (osuu 10/20).
+- 2026-12-05 UUSI TESTI: seitsensoinnut (Aural Skills Guru "Identify the 7th Chord" Level 1 #1–#8, 80 sointua avoimessa asettelussa: maj7, 7, m7, m7b5, dim7; vain laatu, vastaukset kuvauksesta, kysymysajat videokuvan numeron vaihdoista) → 74/80. Virheet: m7 → m9, maj7 → maj9 ×2, maj7 → maj7#11, dim7 → m7b5, m7b5 → m7.
 - 2026-12-05 Priorihaun 3. kierros: ei yhtään hyväksyttyä muutosta → priorit paikallisessa optimissa (±0.025).
 
 ## Auki / seuraavaksi
