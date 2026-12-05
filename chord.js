@@ -55,7 +55,7 @@
     T('7b13',  [0, 4, 8, 10], [2], 0.850, '7b13', '7♭13', '7-13', 'septimi, alennettu tredesimi'),
     T('13b9',  [0, 1, 4, 9, 10], [], 0.935, '13b9', '13♭9', '13-9', 'tredesimi, alennettu nooni'),
     T('7alt',  [0, 3, 4, 8, 10], [1], 0.935, '7alt', '7alt', '7alt', 'altered-dominantti (♯9 ♭13)'),
-    T('7b9b13', [0, 1, 4, 8, 10], [], 0.850, '7b9b13', '7♭9♭13', '7-9-13', 'septimi, ♭9 ♭13'),
+    T('7b9b13', [0, 1, 4, 8, 10], [], 0.900, '7b9b13', '7♭9♭13', '7-9-13', 'septimi, ♭9 ♭13'),
     T('add4',  [0, 4, 5, 7], [], 0.900, 'add4', 'add4', 'add4', 'lisätty kvartti'),
     T('madd4', [0, 3, 5, 7], [], 0.900, 'm(add4)', '-(add4)', 'm(add4)', 'molli, lisätty kvartti'),
     T('mmaj9', [0, 2, 3, 11], [7], 0.900, 'm(maj9)', '-Δ9', 'm(maj9)', 'molli, suuri nooni'),
