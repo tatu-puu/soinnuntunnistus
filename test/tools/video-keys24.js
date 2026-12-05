@@ -4,14 +4,16 @@
 // Kehys 640x360. Valkoiset koskettimet x 27..613, näytteet y 300 (valkoinen) ja y 220 (musta).
 // Tulos: [{from, to, notes:[midi]}] — sama sininen joukko vähintään 1 s; oktaavi C3 (48) alkaen (vain sävelluokat merkitsevät).
 const W = 640, H = 360, FPS = +(process.env.FPS || 4);
-const X0 = 27, X1 = 613, KW = (X1 - X0) / 14;
+// WHITES: valkoisten koskettimien määrä (PianoLoom-sarjan uudemmat videot: 18, C–F), BLACK_Y: mustien näytekorkeus.
+const NW = +(process.env.WHITES || 14), BY = +(process.env.BLACK_Y || 220);
+const X0 = 27, X1 = 613, KW = (X1 - X0) / NW;
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
 const keys = [];
-for (let i = 0; i < 14; i++) keys.push({ midi: 48 + 12 * Math.floor(i / 7) + WHITE[i % 7], x: X0 + (i + 0.5) * KW, y: 300 });
-for (let i = 1; i < 14; i++) {
+for (let i = 0; i < NW; i++) keys.push({ midi: 48 + 12 * Math.floor(i / 7) + WHITE[i % 7], x: X0 + (i + 0.5) * KW, y: 300 });
+for (let i = 1; i < NW; i++) {
   const pc = WHITE[(i - 1) % 7];
   if (pc === 4 || pc === 11) continue; // E-F ja B-C: ei mustaa kosketinta
-  keys.push({ midi: 48 + 12 * Math.floor((i - 1) / 7) + pc + 1, x: X0 + i * KW, y: 220 });
+  keys.push({ midi: 48 + 12 * Math.floor((i - 1) / 7) + pc + 1, x: X0 + i * KW, y: BY });
 }
 const blue = (buf, off, x, y) => {
   let n = 0;

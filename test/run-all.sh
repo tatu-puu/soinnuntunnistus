@@ -4,6 +4,7 @@
 # ear2.f32 = YA-TXGYxOSw (Joe Lueger, korvaharjoitus kaikille soinnuille), vastaukset test/data/ear2-YA-TXGYxOSw.json (luettu videokuvan koskettimistosta)
 # nc1..nc6.f32 = eeAHWO5A8pk, wmtnxQ7nAuo, w1I4RFPSflg, D0Y8YRwDDz0, a3RAzU99ZWY, BM0BP_RsCUc ("Can You Name These Piano Chords", eri piano), vastaukset test/data/nc1..6.json (siniset koskettimet, test/tools/video-keys24.js)
 # pl_mm/pl_miss/pl_iq.f32 = DTTx68SK_JQ, BX_XNcVJ3PI, LCzsjvpzkRc (sama kanava, korvaharjoitusvisat), vastaukset test/data/pl_*.json (vain ≥3 sävelen joukot)
+# pl_ear/pl_notes.f32 = _jfg1iQUP74, BFHZJNvzFdg (sama kanava, 18 valkoista kosketinta: WHITES=18 BLACK_Y=260 test/tools/video-keys24.js); ääniraidassa lovi ~170–200 Hz (F3–G3 perustaajuus puuttuu)
 # best10.f32 = DREWHjk2JLo (Joe Lueger "The 10 Best Chords"), vastaukset test/data/best10-DREWHjk2JLo.json (videon koskettimiston korostukset)
 # Lataus: yt-dlp -f bestaudio <id>; ffmpeg -i <tiedosto> -ac 1 -ar 48000 -f f32le <nimi>.f32
 DATA=${DATA:?aseta DATA}
@@ -24,6 +25,7 @@ node test/youtube-keys-eval.js "$DATA/ear2.f32" test/data/ear2-YA-TXGYxOSw.json 
 node test/youtube-keys-eval.js "$DATA/best10.f32" test/data/best10-DREWHjk2JLo.json > "$OUT/best10.txt" &
 for i in 1 2 3 4 5 6; do node test/youtube-keys-eval.js "$DATA/nc$i.f32" test/data/nc$i.json > "$OUT/nc$i.txt" & done
 for v in mm-DTTx68SK_JQ miss-BX_XNcVJ3PI iq-LCzsjvpzkRc; do node test/youtube-keys-eval.js "$DATA/pl_${v%%-*}.f32" test/data/pl_$v.json > "$OUT/pl_${v%%-*}.txt" & done
+for v in ear-_jfg1iQUP74 notes-BFHZJNvzFdg; do node test/youtube-keys-eval.js "$DATA/pl_${v%%-*}.f32" test/data/pl_$v.json > "$OUT/pl2_${v%%-*}.txt" & done
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
 echo "kolmisoinnut:  $(grep 'sointulaatua' "$OUT/mmfull.txt")   (_t0pRJdjCNw)"
@@ -36,6 +38,7 @@ echo "korvaharj.:    $(grep 'sointulaatua' "$OUT/ear.txt")   (DTi7BrdHLl0, kolmi
 echo "korvaharj. 2:  $(grep 'Täsmälleen' "$OUT/ear2.txt")   (YA-TXGYxOSw, C-pohjaiset soinnut kolmisoinnuista 13-sointuihin)"
 echo "nimeä soinnut: $(grep -h 'Täsmälleen' "$OUT"/nc[1-6].txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (Can You Name These Piano Chords #1–6, toinen piano)"
 echo "visat:         $(grep -h 'Täsmälleen' "$OUT"/pl_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (DTTx68SK_JQ, BX_XNcVJ3PI, LCzsjvpzkRc)"
+echo "visat 2:       $(grep -h 'Täsmälleen' "$OUT"/pl2_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (_jfg1iQUP74, BFHZJNvzFdg)"
 echo "10 parasta:    $(grep 'Täsmälleen' "$OUT/best10.txt")   (DREWHjk2JLo, kolmi- ja nelisoinnut, myös avoimet asettelut)"
 echo "sointukulut:   $(tail -1 "$OUT/lcsp.txt")   (8HrVU7KND1Y, akustinen piano)"
 echo "epävire ±45:  $(grep sointulaatua "$OUT/det+45.txt" | cut -d" " -f1) / $(grep sointulaatua "$OUT/det-45.txt" | cut -d" " -f1)   (septimit AsUY_uReHTs ±45 senttiä)"
