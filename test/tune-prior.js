@@ -8,7 +8,8 @@ function run(pr) {
   require('fs').mkdirSync(DATA + '/tunep', { recursive: true });
   const out = execSync('sh test/run-all.sh', { env, encoding: 'utf8', shell: 'sh' });
   const nums = [];
-  for (const l of out.split('\n')) { const m = l.match(/(\d+)\/(\d+)/); if (m) nums.push(+m[1]); const o = l.match(/osuvuus (\d+) %/); if (o) nums.push(+o[1] / 10); }
+  for (const l of out.split('
+')) { for (const m of l.matchAll(/(d+)/(d+)/g)) nums.push(+m[1]); const o = l.match(/osuvuus (d+) %/); if (o) nums.push(+o[1] / 10); }
   for (const [n, s] of [[40, 1], [60, 2], [60, 3]]) nums.push(+execSync(`node test/sample-bench.js ${sf} fluid,musyng,fatboy,bright,honky ${n} ${s}`, { env, encoding: 'utf8' }).match(/sama säveljoukko: (\d+)/)[1] / (n / 10));
   return nums;
 }
