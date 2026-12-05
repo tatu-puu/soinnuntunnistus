@@ -28,7 +28,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - Selaintesti: `node test/e2e-browser.js . <wav> <s> [Pop|Jazz|Suomi|Do-Re-Mi]` (npm i ensin). WAV-polun oltava absoluuttinen: suhteellisella polulla Edge syöttää hiljaisuutta (taso 0 %, ei virheilmoitusta). 2026-12-04: ok (Edge 158), soinnut näkyvät, ei selainvirheitä.
 - **Murtosointupankki**: `node test/arpeggio-bench.js <sf> fluid,musyng,fatboy,bright,honky 40 1` (sävelet peräkkäin 0,3 s välein, pedaalilla tai kuivana) → 194/200 (pedaali 89/92, kuiva 105/108); siemen 2: 193/200; siemen 3: 189/200. (Ennen murtosointukorjauksia 149 ja 155.)
 - youtube-eval laskee äänet säveljoukoittain (Adim7 = Cdim7 = sama vastaus), 2026-12-04 alkaen.
-- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 19/52 (oli 2/52; arpLeak 1.7 17→19; 18 → 17 h5dev-säännön takia: Db-klipissä ei soi F:ää, aiempi osuma tuli C#4:n 5. osasävelestä F6). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
+- Sekvenssitesti murtosoinnuille: `node test/sequence-eval.js <hak> C.f32=C ...` (SingersHeartStudio-klipit, X/Xm/Xdim/Xaug arpeggioina): 21/52 (2026-12-05 arpCycle) (oli 2/52; arpLeak 1.7 17→19; 18 → 17 h5dev-säännön takia: Db-klipissä ei soi F:ää, aiempi osuma tuli C#4:n 5. osasävelestä F6). Klipit epäpuhtaita (sävelet G/Ab välissä → mahdollisesti laulua tai epävireinen piano), joten testi on suuntaa-antava.
 
 ## Kokeiltu, ei auttanut
 - 7./8. yläsävelen vaimennus (osuu oikeaan pieneen septimiin) → heikensi.
