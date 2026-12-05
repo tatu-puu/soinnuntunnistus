@@ -40,6 +40,7 @@
     T('9',     [0, 2, 4, 10], [7], 0.950, '9', '9', '9', 'nooni'),
     T('maj9',  [0, 2, 4, 11], [7], 0.950, 'maj9', 'Δ9', 'maj9', 'suuri nooni'),
     T('m9',    [0, 2, 3, 10], [7], 0.950, 'm9', '-9', 'm9', 'mollin nooni'),
+    T('m9b5',  [0, 2, 3, 6, 10], [], 0.900, 'm9b5', 'ø9', 'm9-5', 'puolivähennetty nooni'),
     T('9sus4', [0, 2, 5, 10], [7], 0.935, '9sus4', '9sus4', '9sus4', 'nooni, sus4'),
     T('m11',   [0, 3, 5, 10], [2, 7], 0.935, 'm11', '-11', 'm11', 'mollin undesimi'),
     T('maj7#11', [0, 4, 6, 11], [2, 7], 0.935, 'maj7#11', 'Δ7♯11', 'maj7+11', 'lyydinen (suuri septimi, ylinousseva undesimi)'),
