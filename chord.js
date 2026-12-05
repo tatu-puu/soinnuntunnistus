@@ -76,7 +76,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.09, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.12, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 3, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2.5, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, arpCycle: 2, arpCyclePrev: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 11, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
+    harmThr: 4, h7Rel: 0.12, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 2, arpFlat: 1, relOnsetFrames: 3, relOnsetWin: 4, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2.5, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 4, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, arpCycle: 2, arpCyclePrev: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 11, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, h5sub: 6, h5subHi: 45, h5subTol: 6, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
 
@@ -232,6 +232,11 @@
         // Ennustettu 5. osasävel alemman nuotin mitatusta taajuudesta (puhdas terssi −13.7 c + venytys); huipun pitää osua siihen.
         const pred = centsOff(m - 28) - 13.69 + P.h5stretch, c = centsOff(m);
         if (pred < P.h5dev && Math.abs(c - pred) < P.h5tol) continue;
+      }
+      // Alarajan alla soiva basso ilman perustaajuutta (C#1: näkyvät C#2 Ab2 C#3 F3 = osasävelet 2–5): basso +16 on sen 5. osasävel (puhdas terssi).
+      if (P.h5sub > 0 && m - 16 >= MIDI_LO && m - 16 < P.h5subHi && energy[m - 16] >= Math.max(...energy.slice(MIDI_LO, m - 14)) && energy[m] * P.h5sub < energy[m - 16] && energy[m - 4] > 0) {
+        const pred = centsOff(m - 16) - 13.69 + P.h5stretch, c = centsOff(m);
+        if (Math.abs(c - pred) < P.h5subTol) continue;
       }
       // 7. osasävel (luonnonseptimi −31 c): huippu, joka osuu alemman nuotin (−34) ennustettuun 7. osasäveleen, on yläsävel.
       if (P.h7tol > 0 && m - 34 >= MIDI_LO && src[m - 34] > energy[m] * P.h7rel) {
