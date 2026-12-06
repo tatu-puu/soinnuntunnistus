@@ -29,6 +29,7 @@ node test/progression-eval.js "$DATA/lcsp.f32" test/data/lcsp-8HrVU7KND1Y.json >
 (node test/detune.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" -45 "$OUT/det-45.f32" "$OUT/det-45.vtt" && node test/youtube-eval.js "$OUT/det-45.f32" "$OUT/det-45.vtt" > "$OUT/det-45.txt") &
 node test/youtube-keys-eval.js "$DATA/ear2.f32" test/data/ear2-YA-TXGYxOSw.json > "$OUT/ear2.txt" &
 (node test/roomsim.js "$DATA/ear2.f32" "$OUT/ear2_hp.f32" 0 200 && node test/youtube-keys-eval.js "$OUT/ear2_hp.f32" test/data/ear2-YA-TXGYxOSw.json > "$OUT/ear2_hp.txt") &
+(node test/roomsim.js "$DATA/best10.f32" "$OUT/best10_hp.f32" 0 200 && node test/youtube-keys-eval.js "$OUT/best10_hp.f32" test/data/best10-DREWHjk2JLo.json > "$OUT/best10_hp.txt") &
 node test/youtube-keys-eval.js "$DATA/best10.f32" test/data/best10-DREWHjk2JLo.json > "$OUT/best10.txt" &
 for i in 1 2 3 4 5 6; do node test/youtube-keys-eval.js "$DATA/nc$i.f32" test/data/nc$i.json > "$OUT/nc$i.txt" & done
 for v in mm-DTTx68SK_JQ miss-BX_XNcVJ3PI iq-LCzsjvpzkRc; do node test/youtube-keys-eval.js "$DATA/pl_${v%%-*}.f32" test/data/pl_$v.json > "$OUT/pl_${v%%-*}.txt" & done
@@ -61,5 +62,6 @@ echo "seitsensoinnut: $(cat "$OUT"/asg_*.txt | awk -F'[ /]+' '/Täsmälleen/{a+=
 echo "classical squeak: $(cat "$OUT"/csq_*.txt | awk -F'[ /]+' '/Täsmälleen/{a+=$3;b+=$4} END{print a "/" b}')   (14 RCM-visaa, osa nopeita sarjoja)"
 echo "vaikea:        $(grep -h 'Täsmälleen' "$OUT/hard.txt" | awk -F'[ /]+' '{print $3 "/" $4}')   (NDRTo6A8ZVs, 200 sointua)"
 echo "10 parasta:    $(grep 'Täsmälleen' "$OUT/best10.txt")   (DREWHjk2JLo, kolmi- ja nelisoinnut, myös avoimet asettelut)"
+echo "puhelin-hp 2:  $(grep 'Täsmälleen' "$OUT/best10_hp.txt")   (10 parasta + 150 Hz ylipäästö)"
 echo "sointukulut:   $(tail -1 "$OUT/lcsp.txt")   (8HrVU7KND1Y, akustinen piano)"
 echo "epävire ±45:  $(grep sointulaatua "$OUT/det+45.txt" | cut -d" " -f1) / $(grep sointulaatua "$OUT/det-45.txt" | cut -d" " -f1)   (septimit AsUY_uReHTs ±45 senttiä)"
