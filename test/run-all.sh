@@ -6,7 +6,7 @@
 # pl_mm/pl_miss/pl_iq.f32 = DTTx68SK_JQ, BX_XNcVJ3PI, LCzsjvpzkRc (sama kanava, korvaharjoitusvisat), vastaukset test/data/pl_*.json (vain ≥3 sävelen joukot)
 # pl_ear/pl_notes.f32 = _jfg1iQUP74, BFHZJNvzFdg (sama kanava, 18 valkoista kosketinta: WHITES=18 BLACK_Y=260 test/tools/video-keys24.js); ääniraidassa lovi ~170–200 Hz (F3–G3 perustaajuus puuttuu)
 # pl_hard.f32 = NDRTo6A8ZVs (PianoLoom "The Hardest Chord Test in the World", 200 sointua: 7b9, m7b5, kvarttipinot, 13, 7#5 …), vastaukset test/data/hard-NDRTo6A8ZVs.json (siniset koskettimet, test/tools/video-keys24.js oletusasettelulla)
-# pl_lvl1/pl_mm2/pl_mm3.f32 = Fp6tZMH5yuk, gQM9l-V3hok, GHmaTMCeQOA (PianoLoom, 14 valkoista; mm3:ssa sama ~170–200 Hz lovi kuin visat 2:ssa)
+# pl_lvl1/pl_mm2/pl_mm3.f32 = Fp6tZMH5yuk, gQM9l-V3hok, GHmaTMCeQOA (PianoLoom, 14 valkoista; mm3:ssa sama ~170–200 Hz lovi kuin visat 2:ssa); pl_lvl7.f32 = 1Gv5kjbTERk (Level 7, 5 sointua)
 # studioears.f32 = SmCS_foH1xc (StudioEars, oikea piano, 12 sointua)
 # quiz_eRIy.f32, quiz_zKvhIzmV9yk.f32 = Mostly Ear Training -sointutyyppivisat 1 ja 3 (20 sointua, vain laatu; Quiz 2 6A3SSlDQ12Y:n ääni on sama kuin Quiz 1:n → ei käytetty)
 # asg_<id>.f32 = Aural Skills Guru "Identify the 7th Chord (Level 1, #1–#8)" (8 × 10 seitsensointua avoimessa asettelussa, vain laatu; vastaukset videon kuvauksesta, ajat kysymysnumeron vaihdoista)
@@ -39,7 +39,7 @@ node test/youtube-keys-eval.js "$DATA/quiz_eRIy.f32" test/data/quiz-eRIyw09U5k4.
 node test/youtube-keys-eval.js "$DATA/quiz_zKvhIzmV9yk.f32" test/data/quiz-zKvhIzmV9yk.json > "$OUT/quiz3.txt" &
 for v in V9W7aq6a5ME 9iCXi6L48H0 _ZQELaAGCIc zGIwAwkVcKU CJnwBQAyhUg Q31Bk6EKEGI N-vllTPDE3k gZRaPiR03aI; do node test/youtube-keys-eval.js "$DATA/asg_$v.f32" test/data/asg-$v.json > "$OUT/asg_$v.txt" & done
 for v in CDNlcs219r0 5yc9-gjnkMk ij9chfJjxYw 8KjsLAKHVUo zcklCTLwkHA 653ywE6KjQA vX2X-JAFWc8 zQGJnxh1LSY mBSTSLO08bI 1kZkl_CIsU0 4G0w54PyFXQ -n2jVAZ1RQM r9OP0gtwkwM BnlwYCgaGvQ; do node test/youtube-keys-eval.js "$DATA/csq_$v.f32" test/data/csq-$v.json > "$OUT/csq_$v.txt" & done
-for v in lvl1-Fp6tZMH5yuk mm2-gQM9l-V3hok mm3-GHmaTMCeQOA; do node test/youtube-keys-eval.js "$DATA/pl_${v%%-*}.f32" test/data/pl_$v.json > "$OUT/pl3_${v%%-*}.txt" & done
+for v in lvl1-Fp6tZMH5yuk mm2-gQM9l-V3hok mm3-GHmaTMCeQOA lvl7-1Gv5kjbTERk; do node test/youtube-keys-eval.js "$DATA/pl_${v%%-*}.f32" test/data/pl_$v.json > "$OUT/pl3_${v%%-*}.txt" & done
 wait
 echo "synteettinen:  $(tail -1 "$OUT/syn.txt")"
 echo "kolmisoinnut:  $(grep 'sointulaatua' "$OUT/mmfull.txt")   (_t0pRJdjCNw)"
@@ -54,7 +54,7 @@ echo "puhelin-hp:    $(grep 'Täsmälleen' "$OUT/ear2_hp.txt")   (korvaharj. 2 +
 echo "nimeä soinnut: $(grep -h 'Täsmälleen' "$OUT"/nc[1-6].txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (Can You Name These Piano Chords #1–6, toinen piano)"
 echo "visat:         $(grep -h 'Täsmälleen' "$OUT"/pl_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (DTTx68SK_JQ, BX_XNcVJ3PI, LCzsjvpzkRc)"
 echo "visat 2:       $(grep -h 'Täsmälleen' "$OUT"/pl2_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (_jfg1iQUP74, BFHZJNvzFdg)"
-echo "visat 3:       $(grep -h 'Täsmälleen' "$OUT"/pl3_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (Fp6tZMH5yuk, gQM9l-V3hok, GHmaTMCeQOA)"
+echo "visat 3:       $(grep -h 'Täsmälleen' "$OUT"/pl3_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (Fp6tZMH5yuk, gQM9l-V3hok, GHmaTMCeQOA, 1Gv5kjbTERk)"
 echo "studioears:    $(grep -h 'Täsmälleen' "$OUT/studioears.txt" | awk -F'[ /]+' '{print $3 "/" $4}')   (SmCS_foH1xc, C4–E5, kolmi- ja nelisoinnut)"
 echo "tyyppivisat:   $(grep -h 'Täsmälleen' "$OUT/quiz.txt" | awk -F'[ /]+' '{print $3 "/" $4}') + $(grep -h 'Täsmälleen' "$OUT/quiz3.txt" | awk -F'[ /]+' '{print $3 "/" $4}')   (eRIyw09U5k4, zKvhIzmV9yk, vain sointutyyppi)"
 echo "seitsensoinnut: $(cat "$OUT"/asg_*.txt | awk -F'[ /]+' '/Täsmälleen/{a+=$3;b+=$4} END{print a "/" b}')   (Aural Skills Guru, 8 videota, avoin asettelu)"
