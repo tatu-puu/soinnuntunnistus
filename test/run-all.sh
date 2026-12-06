@@ -28,6 +28,7 @@ node test/progression-eval.js "$DATA/lcsp.f32" test/data/lcsp-8HrVU7KND1Y.json >
 (node test/detune.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" 45 "$OUT/det+45.f32" "$OUT/det+45.vtt" && node test/youtube-eval.js "$OUT/det+45.f32" "$OUT/det+45.vtt" > "$OUT/det+45.txt") &
 (node test/detune.js "$DATA/full_AsUY_uReHTs.f32" "$DATA/AsUY_uReHTs.en.vtt" -45 "$OUT/det-45.f32" "$OUT/det-45.vtt" && node test/youtube-eval.js "$OUT/det-45.f32" "$OUT/det-45.vtt" > "$OUT/det-45.txt") &
 node test/youtube-keys-eval.js "$DATA/ear2.f32" test/data/ear2-YA-TXGYxOSw.json > "$OUT/ear2.txt" &
+(node test/roomsim.js "$DATA/ear2.f32" "$OUT/ear2_hp.f32" 0 200 && node test/youtube-keys-eval.js "$OUT/ear2_hp.f32" test/data/ear2-YA-TXGYxOSw.json > "$OUT/ear2_hp.txt") &
 node test/youtube-keys-eval.js "$DATA/best10.f32" test/data/best10-DREWHjk2JLo.json > "$OUT/best10.txt" &
 for i in 1 2 3 4 5 6; do node test/youtube-keys-eval.js "$DATA/nc$i.f32" test/data/nc$i.json > "$OUT/nc$i.txt" & done
 for v in mm-DTTx68SK_JQ miss-BX_XNcVJ3PI iq-LCzsjvpzkRc; do node test/youtube-keys-eval.js "$DATA/pl_${v%%-*}.f32" test/data/pl_$v.json > "$OUT/pl_${v%%-*}.txt" & done
@@ -49,6 +50,7 @@ echo "ylin./vähenn.: $(grep 'sointulaatua' "$OUT/augdim.txt")   (cN6U_BOdZcQ)"
 echo "septimit 2:    $(grep 'sointulaatua' "$OUT/sev2.txt")   (_WqKHd0jxks)"
 echo "korvaharj.:    $(grep 'sointulaatua' "$OUT/ear.txt")   (DTi7BrdHLl0, kolmisoinnut kok./murr.)"
 echo "korvaharj. 2:  $(grep 'Täsmälleen' "$OUT/ear2.txt")   (YA-TXGYxOSw, C-pohjaiset soinnut kolmisoinnuista 13-sointuihin)"
+echo "puhelin-hp:    $(grep 'Täsmälleen' "$OUT/ear2_hp.txt")   (korvaharj. 2 + 150 Hz ylipäästö, test/roomsim.js)"
 echo "nimeä soinnut: $(grep -h 'Täsmälleen' "$OUT"/nc[1-6].txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (Can You Name These Piano Chords #1–6, toinen piano)"
 echo "visat:         $(grep -h 'Täsmälleen' "$OUT"/pl_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (DTTx68SK_JQ, BX_XNcVJ3PI, LCzsjvpzkRc)"
 echo "visat 2:       $(grep -h 'Täsmälleen' "$OUT"/pl2_*.txt | awk -F'[ /]+' '{ok+=$3; n+=$4} END {print ok "/" n}')   (_jfg1iQUP74, BFHZJNvzFdg)"
