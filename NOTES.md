@@ -150,6 +150,7 @@ Sivu: https://tatu-puu.github.io/soinnuntunnistus/ (GitHub Pages, julkinen repo)
 - 2026-12-06 SELVITETTY (ei korjattavaa): pankin maj7#5-virheet (2/9, 1/5): fluid-pankin näytteet 64, 72, 75, 76 (E4, C5, Eb5, E5) ovat ~7 dB naapureitaan hiljaisempia (RMS 0.008–0.009 vs 0.018–0.027) → #5/maj7 jää kynnyksen alle (Abmaj7#5 G3 Ab3 C4 E4: E4 0.14 → Abmaj7/G). Tyyppivisa 1 (eRIy) Cmaj7 → Em: C4 vain 0.05–0.10 (E4 0.5, G4 1.0, B4 0.6) eli pohjasävel lähes puuttuu äänitteestä — sama heikon perustaajuuden kuvio.
 - 2026-12-06 Priorihaku 5 (aug, dim, dim7, m7b5, 7, maj7, m7, m6, 6, maj7#5, 7#5, mmaj7; mukana classical squeak): ei hyväksyttyä. Lähimmät: aug 0.975 (classical 196 → 198, mutta 10 parasta 57 → 56), mmaj7 0.96 (vaikea 188 → 189, mutta sointukulut 90 → 89 %, pankki s2/s3 −0.17).
 - 2026-12-06 Parametrihaku 7 (28 aiemmin hakematonta parametria: murtosointu-, viritys-, osasävel- ja alipäästöparametrit): HYVÄKSYTTY relOnsetWin 4 → 5 ja arpStruckOnset 4 → 3. Koko sarja: seitsensoinnut 74 → 76/80, SHS 27 → 29/52, murtosoinnut 3 193 → 194/200, muut ennallaan. Lähimmät hylätyt: arpKeepWin 2 (+1.6, sointukulut 90 → 89 %), arpNowLvl 0.023, arpCycle 1, tuneMin 17, h7realEt 8 (vain sointukulkujen osuvuus −0.1 %).
+- 2026-12-06 Parametrihaku 8 (24 parametria uudesta lähtöpisteestä ccc9359): EI HYVÄKSYTTYJÄ. Lähimmät: releaseFrames 7 (+4, mutta classical −1, 10 parasta −1), relOnsetFrames 1 (+2, puhelin-hp −1, epävire −1), arpLeak 1.445 (classical −1), noteThr 0.0085 (+6.6, 11 lukua heikkeni).
 
 ## Auki / seuraavaksi
 
