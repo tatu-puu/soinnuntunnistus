@@ -79,7 +79,7 @@
 
   // Säädettävät pisteytysparametrit (test/tune.js hakee näitä)
   const P = { missThr: 0.12, missPen: 0.09, bassBonus: 0.045, priorExp: 1, minScore: 0.72, stableFrames: 3, dyadFrames: 6,
-    harmThr: 4, h7Rel: 0.12, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 4, arpFlat: 1, relOnsetFrames: 2, relOnsetWin: 5, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2.5, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 3, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, arpCycle: 2, arpCyclePrev: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 11, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, h5sub: 6, h7real: 18, h7realEt: 9, h7realRel: 0.05, h5subHi: 45, h5subTol: 6, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1 };
+    harmThr: 4, h7Rel: 0.12, softVal: 0.08, softRaw: 0.2, noteThr: 0.01, releaseFrames: 6, arpLeak: 1.7, arpPreferNow: 1, arpNowLvl: 0.02, arpSilence: 4, arpFlat: 1, relOnsetFrames: 2, relOnsetWin: 5, arpFullHarm: 4, arpH7: 1, arpKeep: 1, arpStruck: 2.5, arpKeepMax: 3, arpKeepWin: 1, arpStruckOnset: 3, arpResetStrong: 0, tune: 1, tuneDecay: 0.995, tuneMinW: 5, tuneMin: 20, tuneConf: 0, arpMaj7: 2, arpBassSet: 1, arpKeepQuiet: 1, arpCycle: 2, arpCyclePrev: 1, lowLeakSrc: 1, h5dev: -6, h5rel: 0.3, h5lo: 60, h5stretch: 3, h5tol: 3, h5real: 12, h5realEt: 4, h5realK: 0.25, h5realLo: 48, h7tol: 11, h7stretch: 5, h7rel: 1, semiFreq: 1, semiFreqHi: 52, semiFreqTol: 20, h5sub: 6, h7real: 18, h7realEt: 9, h7realRel: 0.05, h5subHi: 45, h5subTol: 6, subBass: 1, subNoBoost: 1, subCents: 30, subMin: 0.1, subLeak: 1, subRel: 0.1, bassH3: 1, bassH3Lo: 38, bassH3Rat: 0.3 };
   // Testien parametrihaku (test/tune-all.js) voi ohittaa arvoja ympäristömuuttujalla.
   if (typeof process !== 'undefined' && process.env && process.env.CHORD_P) Object.assign(P, JSON.parse(process.env.CHORD_P));
   // Samoin sointutyyppien priorit: CHORD_PRIOR='{"m9":0.96}'.
@@ -171,7 +171,9 @@
       for (const { st, w } of HARMONICS) {
         const t = m + st;
         if (t > MIDI_HI) break;
-        const ww = m === bassM && st === 19 ? w * BASS_H3 : w;
+        // Hyvin matala basso (< D2), jonka +19 on raakana yli 0.3 × perussävel: perussävel on vaimentunut (puhelimen ylipäästö)
+        // ja +19 on basson 3. osasävel → täysi vaimennus (C2 + G3 ei näy Cdim → Cm, Caug → Abmaj7#5).
+        const ww = m === bassM && st === 19 ? w * (m < P.bassH3Lo && energy[t] > energy[m] * P.bassH3Rat ? P.bassH3 : BASS_H3) : w;
         resid[t] = Math.max(0, resid[t] - energy[m] * ww * ww * 4);
       }
     }
